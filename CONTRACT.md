@@ -374,8 +374,8 @@
 > its last good answer (at most 7 days old, `pipeline/sweep_cache.py`) instead
 > of aborting the build, and is listed here with that answer's age. Its older
 > `osm_base` makes `data_base` older too, so the delta replays the gap. The
-> frontend does not read the field; `pipeline.ops` alerts once an entry is 2
-> days old, the same 48 h as a stale `generated_at`. No shell pin change.
+> frontend does not read the field; `pipeline.ops` alerts once an entry is 7
+> days old (30 Nov 2026; it was 2 days, but areas usually catch up the next day). No shell pin change.
 
 > **v98 amendment (15 Oct 2026, the rating ask can come again): no data shape
 > change.** v52 asked once per device, ever, and marked the device as asked

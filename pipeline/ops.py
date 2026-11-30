@@ -32,7 +32,7 @@ from pathlib import Path
 import requests
 
 from . import appstats, delta, leaderboard, ops_page
-from .config import GEOJSON_PATH, STATS_PATH
+from .config import GEOJSON_PATH, STATS_PATH, SWEEP_CACHE_MAX_DAYS
 from .export import PAPAMAP_THEME_URL, write_text_atomic
 
 STATE_PATH = os.environ.get("PAPAMAP_OPS_STATE_PATH", "ops-state.json")
@@ -108,6 +108,8 @@ READERS_LEDGER_PATH = os.environ.get("PAPAMAP_READERS_LEDGER_PATH", "")
 READERS_ZONE = os.environ.get("PAPAMAP_READERS_ZONE", "papamap.de")
 READERS_HISTORY_DAYS = 400
 STALE_AFTER_H = float(os.environ.get("PAPAMAP_OPS_STALE_H", "48"))
+# An area rebuilt from an older sweep only alerts after this many days.
+OLD_SWEEP_ALERT_DAYS = min(7, SWEEP_CACHE_MAX_DAYS)  # stays reachable if the cache limit is lowered
 DROP_ALERT_PCT = float(os.environ.get("PAPAMAP_OPS_DROP_PCT", "20"))
 # The mirror image of DROP_ALERT_PCT, and it exists because the drop check on
 # its own is one-sided. The dataset only ever jumps by a fifth for one reason —
@@ -287,9 +289,10 @@ def find_anomalies(stats, counts, last_counts, now, delta=None,
                 f"({stats.get('generated_at')!r})")
         # A fresh generated_at no longer means every area is fresh (v99): an
         # area Overpass keeps failing is rebuilt from its last answer, so it
-        # gets the same 48 h limit the whole dataset has.
+        # only alerts once it has lasted a week: it usually catches up the
+        # next day, and a daily mail for a transient fallback is noise.
         old = {name: age for name, age in (stats.get("fallback_areas") or {}).items()
-               if isinstance(age, int) and age * 24 >= STALE_AFTER_H}
+               if isinstance(age, int) and age >= OLD_SWEEP_ALERT_DAYS}
         if old:
             anomalies.append(
                 "built from an older sweep, no fresh answer for them: "
