@@ -32,7 +32,7 @@ from pathlib import Path
 import requests
 
 from . import appstats, delta, leaderboard, ops_page
-from .config import GEOJSON_PATH, STATS_PATH
+from .config import GEOJSON_PATH, STATS_PATH, SWEEP_CACHE_MAX_DAYS
 from .export import PAPAMAP_THEME_URL, write_text_atomic
 
 STATE_PATH = os.environ.get("PAPAMAP_OPS_STATE_PATH", "ops-state.json")
@@ -109,7 +109,7 @@ READERS_ZONE = os.environ.get("PAPAMAP_READERS_ZONE", "papamap.de")
 READERS_HISTORY_DAYS = 400
 STALE_AFTER_H = float(os.environ.get("PAPAMAP_OPS_STALE_H", "48"))
 # An area rebuilt from an older sweep only alerts after this many days.
-OLD_SWEEP_ALERT_DAYS = 7
+OLD_SWEEP_ALERT_DAYS = min(7, SWEEP_CACHE_MAX_DAYS)  # stays reachable if the cache limit is lowered
 DROP_ALERT_PCT = float(os.environ.get("PAPAMAP_OPS_DROP_PCT", "20"))
 # The mirror image of DROP_ALERT_PCT, and it exists because the drop check on
 # its own is one-sided. The dataset only ever jumps by a fifth for one reason —
