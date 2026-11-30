@@ -815,16 +815,16 @@ def test_rerun_still_reports_the_drop_against_yesterday(tmp_path):
     assert any("dropped" in a for a in a1) and any("dropped" in a for a in a2)
 
 
-def test_an_area_built_from_an_old_sweep_alerts_after_7_days(tmp_path):
-    for i, (ages, alert) in enumerate((({}, False), ({"Missouri": 6}, False),
-                                       ({"Missouri": 7, "Iowa": 1}, True))):
+def test_an_area_built_from_an_old_sweep_alerts_after_5_days(tmp_path):
+    for i, (ages, alert) in enumerate((({}, False), ({"Missouri": 4}, False),
+                                       ({"Missouri": 5, "Iowa": 1}, True))):
         (tmp_path / str(i)).mkdir()
         stats = {**fresh_stats(TUESDAY), "fallback_areas": ages}
         anomalies, _, _, _ = run(tmp_path / str(i), stats=stats,
                                  gj=geojson([("node", 1, "unknown")]), now=TUESDAY)
         hits = [a for a in anomalies if "older sweep" in a]
         assert hits == (["built from an older sweep, no fresh answer for them: "
-                         "Missouri (7 d)"] if alert else [])
+                         "Missouri (5 d)"] if alert else [])
 
 
 def _cs(day, lon, lat):
