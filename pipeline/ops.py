@@ -109,7 +109,7 @@ READERS_ZONE = os.environ.get("PAPAMAP_READERS_ZONE", "papamap.de")
 READERS_HISTORY_DAYS = 400
 STALE_AFTER_H = float(os.environ.get("PAPAMAP_OPS_STALE_H", "48"))
 # An area rebuilt from an older sweep only alerts after this many days.
-OLD_SWEEP_ALERT_DAYS = min(7, SWEEP_CACHE_MAX_DAYS)  # stays reachable if the cache limit is lowered
+OLD_SWEEP_ALERT_DAYS = min(5, SWEEP_CACHE_MAX_DAYS)  # stays reachable if the cache limit is lowered
 DROP_ALERT_PCT = float(os.environ.get("PAPAMAP_OPS_DROP_PCT", "20"))
 # The mirror image of DROP_ALERT_PCT, and it exists because the drop check on
 # its own is one-sided. The dataset only ever jumps by a fifth for one reason —
