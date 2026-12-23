@@ -11,7 +11,9 @@
 	     map centre sent to komoot's Photon, rounded to ~10 km by the search
 	     field (web/search.js) and ~100 m by the add-a-place list
 	     (web/venues.js). Apple's definition does not count a request served
-	     in real time as collected. Nothing else is read. -->
+	     in real time as collected. The age range the system hands over where
+	     a law requires it (MainViewController.swift) is dropped unread and
+	     never leaves the phone. Nothing else is read. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>

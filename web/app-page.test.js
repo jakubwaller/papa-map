@@ -128,9 +128,11 @@ test("both privacy pages cover the Android app, and the manifest keeps their thr
   assert.ok(!manifest.includes("EnableSafeBrowsing"), "the pages say: Safe Browsing is on");
   for (const [f, words] of [
     ["datenschutz.html", ["Die App (iPhone, iPad und Android)", "App: Google (Google Play)",
-                          "Datensicherung in der Cloud", "Zugriff im Hintergrund", "Google Safe Browsing"]],
+                          "Datensicherung in der Cloud", "Zugriff im Hintergrund", "Google Safe Browsing",
+                          "App: Abfrage der Altersspanne"]],
     ["datenschutz-en.html", ["The app (iPhone, iPad and Android)", "App: Google (Google Play)",
-                             "cloud backup", "access in the background", "Google Safe Browsing"]],
+                             "cloud backup", "access in the background", "Google Safe Browsing",
+                             "App: age range request"]],
   ]) {
     const html = read(f);
     for (const w of words) assert.ok(html.includes(w), `${f}: ${w}`);

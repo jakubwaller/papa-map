@@ -185,6 +185,10 @@ async function profiles(dir) {
       throw new Error(`${name} carries no App Group: create group.de.papamap.app on developer.apple.com ` +
                       `(Identifiers → App Groups) and tick it on ${identifier} (App Groups → Configure)`);
     }
+    // The app alone asks for the age range (App.entitlements); the widget's App ID never has it.
+    if (identifier === "de.papamap.app" && !content.toString("latin1").includes("com.apple.developer.declared-age-range")) {
+      throw new Error(`${name} carries no Declared Age Range: tick it on ${identifier} on developer.apple.com (Identifiers)`);
+    }
     console.log(`${name} → ${file}`);
   }
 }
