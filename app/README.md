@@ -39,8 +39,12 @@ On Android, `MainActivity` asks Play for an age signal at every launch (Play Age
 `com.google.android.play:age-signals`), because California's AB 1043 and Brazil's Digital ECA
 require an app to ask. The answer is ignored on purpose: PapaMap has no accounts and nothing
 age-gated. It asks only where Play reports mandatory sharing, the one case with no prompt;
-there is no JavaScript side and nothing is stored or sent. iOS does not ask yet: Apple's
-Declared Age Range needs a new entitlement.
+there is no JavaScript side and nothing is stored or sent. On iOS 26.4 and later,
+`MainViewController` asks Apple's Declared Age Range once per launch and ignores the answer too,
+only where Apple reports that sharing is required (`declaredAgeRangeRequired`). Whether that is
+ever set in California or Brazil is not documented (as of 2026-12-23), and unlike Play, Apple
+documents no route without its sheet, so expect one. It needs the
+`com.apple.developer.declared-age-range` entitlement.
 
 `web/native.js` is the whole seam. On the website every one of its exports is inert.
 
@@ -170,8 +174,9 @@ Once per Apple account (task or label `apple-setup`, safe to repeat):
    the old one on developer.apple.com, run `apple-setup` again, rebuild the `.p12`.
 
 By hand, because no API offers it: on developer.apple.com → Identifiers, create the App Group
-`group.de.papamap.app` and tick it on both App IDs (App Groups → Configure). The build makes
-fresh provisioning profiles every time and stops early, saying so, if the group is missing.
+`group.de.papamap.app` and tick it on both App IDs (App Groups → Configure), and tick Declared
+Age Range on `de.papamap.app` only. The build makes fresh provisioning profiles every time and
+stops early, saying so, if either is missing.
 And in App Store Connect the app record for `de.papamap.app` has to exist before the first
 upload.
 
