@@ -176,7 +176,7 @@ def test_fetch_retries_transient_then_succeeds(monkeypatch):
 
 
 def test_fetch_falls_over_to_next_mirror(monkeypatch):
-    get, seen, _ = _fake_get([406, 406, 200])
+    get, seen, _ = _fake_get([504, 504, 200])
     monkeypatch.setattr(osm.requests, "get", get)
     monkeypatch.setattr(osm.time, "sleep", lambda s: None)
     assert fetch_overpass("out;", urls=["http://m1", "http://m2"],
@@ -544,6 +544,66 @@ def test_stale_rest_logs_the_thirty_minutes(monkeypatch, capsys):
     assert "resting it for 30 min" in capsys.readouterr().err
 
 
+# --- pacing ------------------------------------------------------------------
+
+@pytest.fixture
+def clock(monkeypatch):
+    """A fake monotonic clock that only sleeping advances, with the real
+    pacing defaults that conftest.py switches off."""
+    now = [1000.0]
+    monkeypatch.setattr(osm.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(osm.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    monkeypatch.setattr(osm, "OVERPASS_MIN_INTERVAL_S", config.OVERPASS_MIN_INTERVAL_S)
+    monkeypatch.setattr(osm, "OVERPASS_RATE_LIMIT_WAIT_S",
+                        config.OVERPASS_RATE_LIMIT_WAIT_S)
+    return now
+
+
+def _timed_get(monkeypatch, clock, statuses):
+    """requests.get through _fake_get, recording when each request started."""
+    get, _, _ = _fake_get(statuses)
+    at = []
+
+    def timed(url, **kw):
+        at.append(clock[0])
+        return get(url, **kw)
+
+    monkeypatch.setattr(osm.requests, "get", timed)
+    return at
+
+
+def test_queries_to_one_host_are_spaced_from_the_start_of_the_request(monkeypatch, clock):
+    at = _timed_get(monkeypatch, clock, [200, 200, 200])
+    fetch_overpass("out;", urls=["http://m1"])
+    fetch_overpass("out;", urls=["http://m1"])
+    clock[0] += 50  # a slow query has already paid the pause
+    fetch_overpass("out;", urls=["http://m1"])
+    assert at == [1000, 1020, 1070]
+
+
+def test_two_hosts_are_not_spaced_against_each_other(monkeypatch, clock):
+    at = _timed_get(monkeypatch, clock, [200, 200])
+    fetch_overpass("out;", urls=["http://m1"])
+    fetch_overpass("out;", urls=["http://m2"])
+    assert at == [1000, 1000]
+
+
+def test_a_429_is_waited_out_on_the_retry_and_on_the_next_call(monkeypatch, clock):
+    at = _timed_get(monkeypatch, clock, [429, 429, 200])
+    with pytest.raises(requests.HTTPError):
+        fetch_overpass("out;", urls=["http://m1"], retries=2)
+    fetch_overpass("out;", urls=["http://m1"])
+    assert at == [1000, 1030, 1060]
+
+
+def test_a_406_rests_the_host_without_a_retry_and_falls_over(monkeypatch):
+    get, seen, _ = _fake_get([406, 200])
+    monkeypatch.setattr(osm.requests, "get", get)
+    fetch_overpass("out;", urls=["http://m1", "http://m2"], retries=3, backoff=0)
+    assert seen == ["http://m1", "http://m2"]
+    assert osm.is_tripped("http://m1")
+
+
 # --- which host answered, and host-specific 4xx -------------------------------
 
 def test_fetch_stamps_the_host_that_answered(monkeypatch):
@@ -587,7 +647,7 @@ def test_a_4xx_on_every_host_is_retryable_then_unavailable(monkeypatch):
 def test_only_query_faults_are_unfixable():
     def http(status):
         return requests.HTTPError(response=_resp(status, "http://m1"))
-    for status in (401, 403, 404, 410, 451):
+    for status in (401, 403, 404, 406, 410, 451):
         assert osm.is_transient(http(status)), status
     for status in (400, 413, 414):
         assert not osm.is_transient(http(status)), status

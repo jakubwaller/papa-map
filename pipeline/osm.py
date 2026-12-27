@@ -9,23 +9,24 @@ import requests
 
 from .classify import has_play_area
 from .config import (OVERPASS_BACKOFF_S, OVERPASS_HTTP_TIMEOUT,
-                     OVERPASS_MAX_DATA_AGE_H, OVERPASS_RETRIES,
+                     OVERPASS_MAX_DATA_AGE_H, OVERPASS_MIN_INTERVAL_S,
+                     OVERPASS_RATE_LIMIT_WAIT_S, OVERPASS_RETRIES,
                      OVERPASS_SLOT_WAIT_MAX_S, OVERPASS_STALE_REST_S,
                      OVERPASS_STATUS_HOSTS, OVERPASS_TRIP_AFTER,
                      OVERPASS_TRIP_COOLDOWN_S, OVERPASS_TRIP_MAX_S,
                      OVERPASS_URLS, USER_AGENT)
 
-# Transient responses worth retrying: rate limiting (429), gateway/overload
-# (5xx), and the 406 the main balancer returns when its backends are saturated.
-# 400, 413 and 414 are the query's fault and no mirror will fix them.
-_RETRY_STATUS = {406, 429, 500, 502, 503, 504}
+# Transient responses worth retrying: rate limiting (429) and gateway/overload
+# (5xx). 400, 413 and 414 are the query's fault and no mirror will fix them.
+_RETRY_STATUS = {429, 500, 502, 503, 504}
 # A 4xx that is about the HOST, not the query: a block (401/403/451) or an
 # endpoint that moved or went away (404/410). Retrying it is knocking on a
 # door that was shut on purpose, and stopping the cascade there would let one
 # host's block end the build while the other mirrors are healthy — so the
 # host is rested on the spot, like a refused connection, and the query falls
-# over to the next one.
-_HOST_STATUS = {401, 403, 404, 410, 451}
+# over to the next one. 406 is the operator banning our user agent or referrer
+# by hand, and ignoring it gets the IP banned too.
+_HOST_STATUS = {401, 403, 404, 406, 410, 451}
 
 # Which host answered: fetch_overpass stamps it on every answer it returns,
 # so a follow-up query that must see the SAME area database (run.py's recount
@@ -134,7 +135,8 @@ def check_fresh(data: dict, url: str, now: datetime | None = None,
 
 
 # --- Circuit breaker ---------------------------------------------------------
-# Per host: when it may be contacted again (time.monotonic()), how many
+# Per host: when it may be contacted again (time.monotonic()), the earliest
+# time of its next query (pacing; a success does not clear it), how many
 # queries in a row exhausted their retries on it, and how many times in a row
 # it has been rested — the cool-down doubles with the latter. A host that is
 # resting is skipped without a single packet; when every configured host is
@@ -172,7 +174,8 @@ def _host(url: str) -> str:
 
 
 def _state(url: str) -> dict:
-    return _breaker.setdefault(_host(url), {"until": 0.0, "strikes": 0, "trips": 0})
+    return _breaker.setdefault(
+        _host(url), {"until": 0.0, "next": 0.0, "strikes": 0, "trips": 0})
 
 
 def is_tripped(url: str, now: float | None = None) -> bool:
@@ -257,8 +260,10 @@ def _fetch_once(url: str, ql: str) -> dict:
 
 def fetch_overpass(ql: str, urls=None, retries=None, backoff=None) -> dict:
     """Fetch from Overpass, trying each mirror in turn and retrying transient
-    failures (429/5xx/406, timeouts, transport errors) with exponential backoff.
-    A host-specific 4xx (403, 404, ...) rests that host and falls over to the
+    failures (429/5xx, timeouts, transport errors) with exponential backoff.
+    Queries to one host start at least OVERPASS_MIN_INTERVAL_S apart, and
+    OVERPASS_RATE_LIMIT_WAIT_S after a 429, across calls too.
+    A host-specific 4xx (403, 406, ...) rests that host and falls over to the
     next one without a retry; any other non-transient status (e.g. 400)
     raises at once — mirrors won't differ. A
     mirror answering from a stale database is not retried, and is rested
@@ -278,9 +283,12 @@ def fetch_overpass(ql: str, urls=None, retries=None, backoff=None) -> dict:
             resting += 1
             continue
         for attempt in range(retries):
-            wait = slot_wait_s(url)
-            if wait:
+            st = _state(url)
+            wait = max(slot_wait_s(url), st["next"] - time.monotonic())
+            if wait > 0:
                 time.sleep(wait)
+            # From the start of the request: a slow query has already paused.
+            st["next"] = time.monotonic() + OVERPASS_MIN_INTERVAL_S
             try:
                 data = _fetch_once(url, ql)
             except requests.HTTPError as exc:
@@ -292,6 +300,8 @@ def fetch_overpass(ql: str, urls=None, retries=None, backoff=None) -> dict:
                 if code not in _RETRY_STATUS:
                     raise
                 last_exc = exc
+                if code == 429:
+                    st["next"] = time.monotonic() + OVERPASS_RATE_LIMIT_WAIT_S
             except StaleMirror as exc:
                 _rest_stale(url, exc)
                 last_exc = exc

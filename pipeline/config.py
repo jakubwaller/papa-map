@@ -8,7 +8,7 @@ USER_AGENT = "papa-map/0.1 (+https://papamap.de; papamap@jakubwaller.eu)"
 
 OVERPASS_URL = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
 # Mirrors tried in order until one returns data — a single flaky/overloaded
-# instance (the 406/504 the main balancer hands back under load) no longer
+# instance (the 504 the main balancer hands back under load) no longer
 # fails the whole build. Override the whole list with a comma-separated
 # OVERPASS_URLS.
 # overpass-api.de is a balancer over two FOSSGIS backends, lambert and gall
@@ -37,10 +37,20 @@ OVERPASS_RETRIES = int(os.environ.get("PAPAMAP_OVERPASS_RETRIES", "3"))
 # sleeps the reported wait instead of collecting 429s. gall, reached directly,
 # has the same page and 2 slots per IP (2026-09-24), so it is asked too; the
 # other mirrors have no such page — for them the answer is always "go".
+# Since 2026-12-25 (overpass-rust) the page reports no rate limit, so it no
+# longer spaces queries and OVERPASS_MIN_INTERVAL_S does; it stays because the
+# operator may switch back to the old server.
 OVERPASS_STATUS_HOSTS = {h.strip() for h in os.environ.get(
     "PAPAMAP_OVERPASS_STATUS_HOSTS",
     "overpass-api.de,gall.openstreetmap.de").split(",") if h.strip()}
 OVERPASS_SLOT_WAIT_MAX_S = float(os.environ.get("PAPAMAP_OVERPASS_SLOT_WAIT_MAX_S", "120"))
+# Least time between the starts of two queries to one host, and the wait after
+# a 429. Bans are automatic and usually earned by ignoring 429 ("wait at least
+# 30s before sending the next query", the operator,
+# https://community.openstreetmap.org/t/blocked-ip-on-overpass-api/146883/13).
+# 20 s is about the pace the old 2-slot limit held us to, which ran unbanned.
+OVERPASS_MIN_INTERVAL_S = float(os.environ.get("PAPAMAP_OVERPASS_MIN_INTERVAL_S", "20"))
+OVERPASS_RATE_LIMIT_WAIT_S = float(os.environ.get("PAPAMAP_OVERPASS_RATE_LIMIT_WAIT_S", "30"))
 # A mirror can fall behind without ever failing: overpass.kumi.systems served a
 # database frozen on 2026-05-31 for weeks, HTTP 200 and no remark, and every
 # region the cascade handed it on a busy night lost two months of mapping —

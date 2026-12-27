@@ -29,6 +29,16 @@ def _fresh_breaker():
 
 
 @pytest.fixture(autouse=True)
+def _no_pacing(monkeypatch):
+    """The 20 s between two queries to one host, and the wait after a 429,
+    would really be slept by any test that asks a host twice. test_osm.py's
+    pacing tests put the real values back under a fake clock."""
+    from pipeline import osm
+    monkeypatch.setattr(osm, "OVERPASS_MIN_INTERVAL_S", 0)
+    monkeypatch.setattr(osm, "OVERPASS_RATE_LIMIT_WAIT_S", 0)
+
+
+@pytest.fixture(autouse=True)
 def _isolated_toilet_counts(tmp_path, monkeypatch):
     """The toilets-count cache is state under web/data/; every run_pipeline
     call in the suite must read and write its own temp copy, never the
