@@ -197,7 +197,10 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
     last_exc: Exception | None = None
     given_up_cities: list = []
     given_up_areas: list = []
-    sweep_cache.prune(SWEEP_CACHE_DIR, SWEEP_CACHE_MAX_DAYS)
+    # The high chairs' saved answers may stand in as long as a cached toilet
+    # count does (_usable_count): a stale ring beats a lost one.
+    hc_max_days = max(SWEEP_CACHE_MAX_DAYS, 4 * counts_period)
+    sweep_cache.prune(SWEEP_CACHE_DIR, hc_max_days)
 
     def saved_age(area) -> float:
         return sweep_cache.age(SWEEP_CACHE_DIR, sweep_ql(*area), today, SWEEP_CACHE_MAX_DAYS)
@@ -222,8 +225,11 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         return answered[ql] if ql in answered else overpass_fetch(ql, **kwargs)
 
     def rota(ql: str) -> int:
-        """The weekly rota spares Overpass; Postpass's answer is already here."""
-        return 1 if ql in answered else counts_period
+        """The weekly rota spares Overpass. Postpass's answer is already here; as
+        the backup, Overpass's few queries go to the tables, not to counts."""
+        if ql in answered:
+            return 1
+        return counts_period if postpass_answers is None else 4 * counts_period
 
     def sweep_area(area_name: str, admin_level: str, saved: dict | None = None) -> None:
         """Sweep one area into the night's collections, or raise. `saved` is
@@ -348,7 +354,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         # still fails the round as one. A reused answer does not pull
         # data_base back; its places are at most a period old.
         hc_ql = highchair_ql(area_name, admin_level)
-        hc_hit = sweep_cache.load(SWEEP_CACHE_DIR, hc_ql, today, SWEEP_CACHE_MAX_DAYS)
+        hc_hit = sweep_cache.load(SWEEP_CACHE_DIR, hc_ql, today, hc_max_days)
         hc_answer = hc_hit[0] if hc_hit else {}
         # Pinned to the host that answered tonight's sweep, as the recount is
         # (_fetch_count): a mirror without an area database answers 200 and
@@ -680,8 +686,10 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
 
     # History + leaderboard, only when the city sweep ran (i.e. a full build).
     # The history append replaces a same-date entry, so a manual re-run after
-    # the nightly cron updates today rather than fabricating a second day.
-    if cities:
+    # the nightly cron updates today rather than fabricating a second day. A
+    # night without a single city (Postpass down) keeps yesterday's pages: a day
+    # without cities would take the city table off all of them.
+    if city_ids:
         # Scoped to the city's country: a level-8 "Birmingham" is also a
         # town in Alabama, and since the US is swept its ids would match.
         city_by_key = leaderboard.city_membership(cities, city_ids, ct_area)

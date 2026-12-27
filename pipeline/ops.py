@@ -32,7 +32,8 @@ from pathlib import Path
 import requests
 
 from . import appstats, delta, leaderboard, ops_page
-from .config import GEOJSON_PATH, STATS_PATH, SWEEP_CACHE_MAX_DAYS
+from .config import (GEOJSON_PATH, OVERPASS_BACKUP_AFTER_DAYS, STATS_PATH,
+                     SWEEP_CACHE_MAX_DAYS)
 from .export import PAPAMAP_THEME_URL, write_text_atomic
 
 STATE_PATH = os.environ.get("PAPAMAP_OPS_STATE_PATH", "ops-state.json")
@@ -291,9 +292,17 @@ def find_anomalies(stats, counts, last_counts, now, delta=None,
         # area Overpass keeps failing is rebuilt from its last answer, so it
         # only alerts once it has lasted a week: it usually catches up the
         # next day, and a daily mail for a transient fallback is noise.
-        old = {name: age for name, age in (stats.get("fallback_areas") or {}).items()
-               if isinstance(age, int) and age >= OLD_SWEEP_ALERT_DAYS}
-        if old:
+        ages = {name: age for name, age in (stats.get("fallback_areas") or {}).items()
+                if isinstance(age, int)}
+        old = {name: age for name, age in ages.items() if age >= OLD_SWEEP_ALERT_DAYS}
+        # Postpass down: the Overpass backup keeps every area under those 5 days,
+        # so the alert is for most of the areas at once, from the day it steps in.
+        areas = len(stats.get("area_tz") or {})
+        if areas and len(ages) > areas / 2 and max(ages.values()) >= OVERPASS_BACKUP_AFTER_DAYS:
+            anomalies.append(
+                f"{len(ages)} of {areas} areas built from an older sweep, up to "
+                f"{max(ages.values())} d old — is Postpass down?")
+        elif old:
             anomalies.append(
                 "built from an older sweep, no fresh answer for them: "
                 + ", ".join(f"{name} ({age} d)" for name, age in sorted(old.items())))

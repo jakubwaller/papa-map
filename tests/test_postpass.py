@@ -48,10 +48,10 @@ class Server:
         if "string_agg" in sql:
             rows = [{"toilets": TOILETS}]
         elif "ST_Simplify" in sql:
+            assert sql.count(postpass.NO_BOUNDARY_ARM) == 1
             rows = [{"k": k, "geom": {"type": "MultiPolygon", "coordinates": polygons}}
                     for k, polygons in enumerate(self._asked(sql)) if polygons]
-            if not rows:
-                return self._answer(resp, [])
+            rows.append({"k": -1, "geom": None})
         else:
             rows = OBJECTS
         return self._answer(resp, rows)
@@ -65,7 +65,7 @@ class Server:
         return resp
 
     def _asked(self, sql):
-        for arm in sql.split(" UNION ALL "):
+        for arm in sql.split(" UNION ALL ")[:-1]:
             selector = json.loads(arm.split("tags @> '")[1].rsplit("'", 1)[0].replace("''", "'"))
             yield next((polygons for area, polygons in self.boundaries.items()
                         if selector == dict([area_selector(*area), ("admin_level", area[1])])), None)
@@ -103,7 +103,18 @@ def test_the_world_is_split_into_overpass_shaped_answers_per_area(server):
 def test_an_area_without_a_boundary_is_left_out(server, capsys):
     got = postpass.answers([PACA], [("Hessen", *HESSEN)], TODAY)
     assert sweep_ql(*PACA) in got and changing_table_ids_ql(*HESSEN) not in got
-    assert "Hessen: Postpass has no boundary" in capsys.readouterr().err
+    # The next night it is the only one due, and an empty answer is an answer.
+    server.sent.clear()
+    postpass.answers([PACA], [("Hessen", *HESSEN)], TODAY)
+    assert sum("ST_Simplify" in sql for sql in server.sent) == 1
+    assert capsys.readouterr().err.count("Hessen: Postpass has no boundary") == 2
+
+
+def test_an_area_whose_boundary_holds_no_toilet_is_left_out(server):
+    # A broken boundary: answered empty, the area would never reach the backup.
+    server.boundaries[HESSEN] = [[[[0, 0], [1, 0], [1, 1], [0, 0]]]]
+    got = postpass.answers([PACA, HESSEN], [], TODAY)
+    assert sweep_ql(*PACA) in got and sweep_ql(*HESSEN) not in got
 
 
 def test_boundaries_are_kept_for_a_month_and_survive_a_failed_refresh(server, capsys):
@@ -145,8 +156,8 @@ def test_a_half_loaded_database_is_an_error(server, monkeypatch):
         postpass.answers([PACA], [], TODAY)
 
 
-@pytest.mark.parametrize("status, tries", [(503, 3), (400, 1), (403, 1), (429, 1)])
-def test_only_a_server_side_failure_is_tried_again(server, monkeypatch, status, tries):
+@pytest.mark.parametrize("status, tries", [(503, 3), (400, 3), (403, 1), (429, 1)])
+def test_a_failure_is_tried_again_unless_they_shut_us_out(server, monkeypatch, status, tries):
     def fail(*args, **kwargs):
         server.sent.append(status)
         resp = requests.Response()
@@ -222,6 +233,32 @@ def test_with_postpass_down_fresh_saved_answers_spare_overpass(tmp_path, load_fi
     assert fake.areas_seen == [] and fake.hc_seen == []
     assert "Postpass gave no data tonight: postpass is gone" in capsys.readouterr().err
     assert _stats(tmp_path)["fallback_areas"] == {name: 2 for name, _ in SWEEP}
+    # No day without cities: it would take the city table off the leaderboard.
+    history = json.loads((tmp_path / "history.json").read_text(encoding="utf-8"))
+    assert [len(day["cities"]) for day in history["days"]] == [len(CITY_SWEEP)]
+
+
+def test_a_long_outage_keeps_every_area_and_ring_on_one_query_an_area(
+        tmp_path, load_fixture, monkeypatch):
+    # 17 areas, 4 a night: production's 184 at 40.
+    monkeypatch.setattr(run, "OVERPASS_BACKUP_AREAS", 4)
+    chair = {"type": "node", "id": 77, "lat": 50.0, "lon": 9.0, "tags": {"highchair": "yes"}}
+    fake = _fake_overpass(load_fixture, hc=[chair])
+    _run_on(tmp_path, load_fixture, fake, NOW)
+    for night in range(1, 21):
+        fake.areas_seen.clear()
+        fake.hc_seen.clear()
+        run.run_pipeline(
+            geojson_path=str(tmp_path / "ct.geojson"), stats_path=str(tmp_path / "stats.json"),
+            highchair_geojson_path=str(tmp_path / "hc.geojson"), overpass_fetch=fake,
+            taginfo_fetch=lambda url: {}, pages_dir=str(tmp_path / "pages"),
+            areas_path=str(tmp_path / "areas.json"), history_path=str(tmp_path / "history.json"),
+            now=NOW + timedelta(days=night), sweep_pause_s=0, postpass_answers=_down)
+        assert max(_stats(tmp_path)["fallback_areas"].values()) <= 7
+        rings = json.loads((tmp_path / "hc.geojson").read_text(encoding="utf-8"))["features"]
+        assert [f["properties"]["osm_id"] for f in rings] == [77]
+        # The tables, plus the odd count and high chair on their own night of 28.
+        assert len(set(fake.areas_seen)) <= 4 and len(fake.areas_seen) + len(fake.hc_seen) <= 8
 
 
 def test_with_postpass_down_overpass_gets_the_oldest_areas_up_to_the_cap(

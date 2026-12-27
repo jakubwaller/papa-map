@@ -11,8 +11,10 @@
 > `data_base` is Postpass's own data timestamp. Relations of a type Postpass does not carry (`type=site`,
 > `type=building`, `type=collection`) are no longer on the map: 7 places on the day of the change.
 > When Postpass gives nothing, an area is built from its saved answer (`fallback_areas`, v99); Overpass is asked, in
-> one round, only for areas whose saved answer is 3 days old, at most 40 a night, and the leaderboard cities are
-> skipped. `PAPAMAP_POSTPASS_URL=` (empty) restores the Overpass-only build. The area pages' and the leaderboard's
+> one round, only for areas whose saved answer is 3 days old, at most 40 a night, and `history.json` and the
+> leaderboard keep their last day. Saved high-chair answers stand in for up to 28 days instead of 7, like the
+> toilet counts, so an outage does not take their rings off the map. The ops check alerts when most areas are on an
+> older sweep and the backup has stepped in. `PAPAMAP_POSTPASS_URL=` (empty) restores the Overpass-only build. The area pages' and the leaderboard's
 > footers say "OpenStreetMap query" instead of "Overpass query", in every language. No shell pin bump.
 
 > **v119 amendment (16 Nov 2026, the pipeline stops emitting `mapcomplete_url`; the "v82" step of the v80 deprecation): one property removed.**

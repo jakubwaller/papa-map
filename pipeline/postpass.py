@@ -64,6 +64,8 @@ FROM (SELECT ST_Centroid(ST_Envelope(geom)) AS c, EXISTS (
 BOUNDARIES_SQL = """SELECT k, count(*) OVER () AS n,
   ST_AsGeoJSON(ST_Simplify(geom, 0.0001), 5)::json AS geom FROM ({}) p"""
 BOUNDARY_ARM = "SELECT {} AS k, geom FROM postpass_polygon WHERE tags @> '{}'"
+# Always one row, so that no match at all is not taken for a cut-short answer.
+NO_BOUNDARY_ARM = "SELECT -1, NULL"
 BOUNDARIES_PER_QUERY = 25
 
 KIND = {"N": "node", "W": "way", "R": "relation"}
@@ -83,14 +85,15 @@ def _ask_once(sql: str) -> tuple[list, str]:
 
 
 def _ask(sql: str) -> tuple[list, str]:
-    """(rows, data timestamp). Two more tries, minutes apart; none when the
-    answer was a 4xx (a bad query, or they shut us out) or a stale database."""
+    """(rows, data timestamp). Two more tries, minutes apart, a 400 included:
+    Postpass answers that for its own database errors too. None when they shut
+    us out or the database is stale."""
     for wait in (60, 300, None):
         try:
             return _ask_once(sql)
         except (requests.RequestException, RuntimeError, ValueError, KeyError) as exc:
             status = getattr(getattr(exc, "response", None), "status_code", 500)
-            if wait is None or status < 500 or isinstance(exc, osm.StaleMirror):
+            if wait is None or status in (401, 403, 429) or isinstance(exc, osm.StaleMirror):
                 raise
             print(f"  WARN Postpass: {exc}; trying again in {wait} s", file=sys.stderr)
             time.sleep(wait)
@@ -128,7 +131,7 @@ def refresh_boundaries(areas: list, today: date) -> None:
     for i in range(0, len(due), BOUNDARIES_PER_QUERY):
         batch = due[i:i + BOUNDARIES_PER_QUERY]
         arms = [BOUNDARY_ARM.format(k, _selector(area).replace("'", "''"))
-                for k, area in enumerate(batch)]
+                for k, area in enumerate(batch)] + [NO_BOUNDARY_ARM]
         try:
             rows, _ = _ask(BOUNDARIES_SQL.format(" UNION ALL ".join(arms)))
         except Exception as exc:
@@ -177,11 +180,11 @@ def within(points: list, rings: list):
             yield i
 
 
-def _inside(points: list, area: tuple[str, str]) -> set | None:
-    """Indexes of the points inside an area, None when its boundary is unknown.
+def _inside(points: list, area: tuple[str, str]) -> set:
+    """Indexes of the points inside an area, none when its boundary is unknown.
     A set: two places of one name can overlap (a town and its district)."""
-    boundary = _load_boundary(area)
-    return boundary and {i for rings in boundary["places"] for i in within(points, rings)}
+    places = (_load_boundary(area) or {}).get("places", ())
+    return {i for rings in places for i in within(points, rings)}
 
 
 def _toilet_counts(areas: list, today: date) -> dict[str, dict]:
@@ -194,7 +197,7 @@ def _toilet_counts(areas: list, today: date) -> dict[str, dict]:
     out = {}
     for area in areas:
         inside = _inside(toilets, area)
-        if inside is not None:
+        if inside:
             out[toilets_counts_ql(*area)] = _answer(base, [
                 {"type": "count", "tags": {"total": str(n)}}
                 for n in (len(inside), sum(toilets[i][2] for i in inside))])
@@ -222,11 +225,9 @@ def _objects(areas: list) -> dict[str, dict]:
     points = [osm.element_coords(el) for el in elements]
     out = {}
     for area in areas:
-        inside = _inside(points, area)
-        if inside is None:
-            continue
         # The same order every night, whatever moved.
-        found = sorted((elements[i] for i in inside), key=lambda el: (el["type"], el["id"]))
+        found = sorted((elements[i] for i in _inside(points, area)),
+                       key=lambda el: (el["type"], el["id"]))
         tables = [el for el in found if "changing_table" in el["tags"]]
         others = [el for el in found if "changing_table" not in el["tags"]]
         play = [el for el in others if has_play_area(el["tags"])]
@@ -241,10 +242,12 @@ def _answer(base: str, elements: list) -> dict:
 
 
 def answers(areas, cities, today: date) -> dict[str, dict]:
-    """{Overpass query: answer} for every area and leaderboard city whose
-    boundary is known. Raises when Postpass is down, stale or half empty; the
-    caller then has nothing from it and falls back."""
+    """{Overpass query: answer} for every area and leaderboard city that has a
+    toilet in it. They all do, so one without has no boundary or a broken one,
+    and is left to the caller's backup. Raises when Postpass is down, stale or
+    half empty."""
     every_area = list(dict.fromkeys([*areas, *((name, level) for _, name, level in cities)]))
     # One after the other, so the half million toilets are gone before the
     # objects arrive: together they were 800 MB, on a server with 900 free.
-    return {**_toilet_counts(every_area, today), **_objects(every_area)}
+    counts = _toilet_counts(every_area, today)
+    return {**counts, **_objects([a for a in every_area if toilets_counts_ql(*a) in counts])}
