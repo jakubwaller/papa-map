@@ -7,8 +7,13 @@ the deploy runbook in [`DEPLOY.md`](DEPLOY.md), the public classification rule i
 
 ## Build the dataset
 ```bash
-python -m pipeline.run   # Overpass + taginfo -> web/data/*.json + web/wickeltische/*.html
+python -m pipeline.run   # OSM + taginfo -> web/data/*.json + web/wickeltische/*.html
 ```
+The data comes from Postpass, Geofabrik's SQL endpoint over OSM, in two queries for the whole
+planet; which area an object is in is worked out here against saved boundaries
+(`pipeline/postpass.py`). Overpass is the backup, and what the per-area chunks, rotas and
+timings below were made for (`PAPAMAP_POSTPASS_URL=` builds from it alone).
+
 A fresh checkout sweeps all 16 Bundesländer plus Denmark and merges the
 results (an all-Germany area query dies at a ~60 s network idle cutoff, so
 Germany stays chunked per Land; Denmark is small enough to answer whole in one
@@ -63,7 +68,8 @@ measured on 19 Aug 2026 as an empty reply at 60.14 s for the country whole.
 - `PAPAMAP_AREA_NAME` + `PAPAMAP_AREA_ADMIN_LEVEL` select a single area instead
   (e.g. `Hamburg` / `4`), and `PAPAMAP_DISPLAY_AREA` names the dataset in the
   stats strip.
-- Each area costs one Overpass query a night, not two. The object sweep runs
+- From Overpass, each area costs one query a night, not two (Postpass recounts everything
+  every night). The object sweep runs
   nightly; the `amenity=toilets` count (`toilets_total`, shown on the public
   ops page and named in the country pages' toilets note, no longer in the
   stats strip) is recounted on a weekly rota — every area on its own night,
@@ -883,7 +889,8 @@ leaves the reader guessing why the place is on the map. An open high-chair
 ring's headline is purple too, darkened to 5.5:1 on the white card.
 
 They come from a small query of their own per area (`config.highchair_ql`),
-kept out of the sweep for the UK's sake, and on the toilet counts' weekly rota:
+kept out of the sweep for the UK's sake, and on the toilet counts' weekly rota
+(on Overpass; Postpass answers for every area every night):
 every Overpass query costs a ~40 s slot however short it runs. The area's saved
 answer covers the other nights and any failure, so a high-chair place can lag
 OSM by up to a week, minus what the delta catches. Tonight's sweep still wins:

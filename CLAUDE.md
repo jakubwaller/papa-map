@@ -7,7 +7,7 @@ Guidance for coding agents working in this repository.
 A static map of places in 49 countries (44 European, plus Australia, New Zealand, the United
 States, Canada and Japan) with a baby changing table, coloured by whether a dad
 can reach it: green = accessible room, red = women's room only, grey = nobody has recorded the room.
-A Python pipeline queries Overpass and taginfo and writes GeoJSON + one static page per swept area
+A Python pipeline queries Postpass (Overpass as the backup) and taginfo and writes GeoJSON + one static page per swept area
 (Bundesländer in German, every country in its own language, French régions) into `web/wickeltische/`;
 a vanilla-JS frontend renders them; a `caddy:2-alpine` container serves `web/` behind the
 shared host Caddy. OSM is the only data source and the only write destination — this repo owns no
@@ -47,6 +47,15 @@ frontend consumes the `status` property and never re-derives it. `STATUSES` in `
 is the stable key set the UI renders zero badges from. Changing the emitted shape means amending
 CONTRACT.md — it is versioned by amendment, newest block first: read the top `vNN amendment`
 block and number yours one above it.
+
+**Postpass is the nightly source, Overpass the backup** (`pipeline/postpass.py`, since 2026-12-27).
+Two queries cover the planet and the areas are assigned here, against saved boundaries. Its answers
+are keyed by the Overpass query each one stands in for, so a changed `sweep_ql` (or `highchair_ql`,
+`toilets_counts_ql`) needs the same change in `OBJECTS_SQL` / `TOILETS_SQL` and in what
+`_objects` / `_toilet_counts` pick. Postpass can cut an answer short without an error: keep the `n`
+check. Overpass caps this host's computing time per day (refused after ~60 queries), so never let a
+Postpass failure send the whole build there: the cap is `OVERPASS_BACKUP_AREAS`.
+Postpass blocks AI agents that send repeated requests on their own: develop against a recording.
 
 **Overpass lies in two directions.** An all-Germany area query dies at a ~60 s network idle cutoff,
 so Germany stays chunked per Bundesland — and **France per région**, for the same reason and

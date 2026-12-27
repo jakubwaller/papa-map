@@ -32,6 +32,7 @@ ENV PAPAMAP_GEOJSON_PATH=/out/changing_tables.geojson \
     PAPAMAP_HISTORY_PATH=/out/history.json \
     PAPAMAP_TOILETS_COUNTS_PATH=/out/toilets_counts.json \
     PAPAMAP_SWEEP_CACHE_DIR=/out/private/sweeps \
+    PAPAMAP_BOUNDARIES_DIR=/out/private/boundaries \
     PAPAMAP_AREAS_PATH=/out/areas.json \
     PMTILES_BIN=/usr/local/bin/pmtiles
 CMD ["python", "-m", "pipeline.run"]

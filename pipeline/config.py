@@ -89,6 +89,29 @@ OVERPASS_TRIP_AFTER = int(os.environ.get("PAPAMAP_OVERPASS_TRIP_AFTER", "3"))
 OVERPASS_TRIP_COOLDOWN_S = float(os.environ.get("PAPAMAP_OVERPASS_TRIP_COOLDOWN_S", "900"))
 OVERPASS_TRIP_MAX_S = float(os.environ.get("PAPAMAP_OVERPASS_TRIP_MAX_S", "7200"))
 
+# Postpass (pipeline/postpass.py) is the nightly build's source since Overpass
+# refused this host for a week in December 2026; Overpass is the backup. Set
+# the URL to nothing and every query goes to Overpass, as before.
+POSTPASS_URL = os.environ.get("PAPAMAP_POSTPASS_URL",
+                              "https://postpass.geofabrik.de/api/interpreter")
+# Their terms ask for a client name of our own, not a library's.
+POSTPASS_CLIENT = os.environ.get("PAPAMAP_POSTPASS_CLIENT", "changing-table-map/1.0")
+POSTPASS_TIMEOUT_S = 300
+# Fewer than this worldwide is a half-loaded database, not a night of deletions
+# (103,491 objects and 532,641 toilets on 2026-12-27).
+POSTPASS_MIN_OBJECTS = 90_000
+POSTPASS_MIN_TOILETS = 450_000
+# The area boundaries, not public. A month: borders hardly move, and they are
+# the heaviest thing we ask for.
+BOUNDARIES_DIR = os.environ.get("PAPAMAP_BOUNDARIES_DIR", "web-data/private/boundaries")
+BOUNDARIES_MAX_DAYS = 30
+# An area Postpass did not answer is built from its saved answer. Overpass is
+# asked only once that is 3 days old, for at most 40 areas a night, oldest
+# first: it cut this host off after about 60 queries on 2026-12-27, and 40 a
+# night still gets round all 184 areas before SWEEP_CACHE_MAX_DAYS.
+OVERPASS_BACKUP_AFTER_DAYS = 3
+OVERPASS_BACKUP_AREAS = 40
+
 # Germany-wide is ~13k changing_table + ~32k toilet objects (2026-07-30), but a
 # single all-Germany area query computes for >60 s before the first response
 # byte — and something in the network path (router/LB idle timeout, observed
@@ -982,13 +1005,18 @@ def area_name_key(area_name: str) -> str:
     return "name:en" if area_name in NAME_EN_AREAS else "name"
 
 
+def area_selector(area_name: str, admin_level: str) -> tuple[str, str]:
+    """The (tag, value) that picks this area, next to its admin_level."""
+    return (AREA_SELECTORS.get((area_name, admin_level))
+            or (area_name_key(area_name), area_name))
+
+
 def _area_ql(area_name: str, admin_level: str, date: str | None = None) -> str:
     # [date:...] turns the query attic: the data as of that moment. Areas
     # themselves are derived from *current* boundaries — acceptable, Länder and
     # city limits move on a scale of decades, our history on a scale of weeks.
     attic = f'[date:"{date}"]' if date else ""
-    key, value = (AREA_SELECTORS.get((area_name, admin_level))
-                  or (area_name_key(area_name), area_name))
+    key, value = area_selector(area_name, admin_level)
     return (f'[out:json][timeout:{OVERPASS_QL_TIMEOUT}]{attic};'
             f'area["{key}"="{value}"]["admin_level"="{admin_level}"]->.a;')
 

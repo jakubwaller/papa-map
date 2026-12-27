@@ -715,7 +715,7 @@ L = {
 <h2>Daten &amp; Lizenz</h2>
 <p class="muted">Alle Daten &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, unter der <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Diese
-Seite wird jede Nacht aus einer Overpass-Abfrage neu erzeugt und speichert nichts über dich.
+Seite wird jede Nacht aus einer OpenStreetMap-Abfrage neu erzeugt und speichert nichts über dich.
 Wie gezählt und eingefärbt wird: <a href="{up}methods.html">Methoden</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -789,7 +789,7 @@ Wie gezählt und eingefärbt wird: <a href="{up}methods.html">Methoden</a> ·
 <h2>Data &amp; licence</h2>
 <p class="muted">All data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, under the <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. This
-page is regenerated every night from an Overpass query and stores nothing about you.
+page is regenerated every night from an OpenStreetMap query and stores nothing about you.
 How things are counted and coloured: <a href="{up}methods-en.html">Methods</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -859,7 +859,7 @@ How things are counted and coloured: <a href="{up}methods-en.html">Methods</a> �
 <h2>Data &amp; licens</h2>
 <p class="muted">Alle data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bidragydere</a>,
 under <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Denne side genskabes hver
-nat fra en Overpass-forespørgsel og gemmer intet om dig.
+nat fra en OpenStreetMap-forespørgsel og gemmer intet om dig.
 Sådan tælles og farvelægges der: <a href="{up}methods-da.html">Metode</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -933,7 +933,7 @@ Sådan tælles og farvelægges der: <a href="{up}methods-da.html">Metode</a> ·
 <h2>Gegevens &amp; licentie</h2>
 <p class="muted">Alle gegevens &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a>,
 onder de <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Deze pagina wordt elke
-nacht opnieuw opgebouwd uit een Overpass-query en slaat niets over jou op.
+nacht opnieuw opgebouwd uit een OpenStreetMap-query en slaat niets over jou op.
 Hoe er geteld en gekleurd wordt: <a href="{up}methods-nl.html">Methoden</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1009,7 +1009,7 @@ Hoe er geteld en gekleurd wordt: <a href="{up}methods-nl.html">Methoden</a> ·
 <h2>Données &amp; licence</h2>
 <p class="muted">Toutes les données &copy; <a href="https://www.openstreetmap.org/copyright">les
 contributeurs OpenStreetMap</a>, sous <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.
-Cette page est régénérée chaque nuit à partir d'une requête Overpass et n'enregistre rien sur toi.
+Cette page est régénérée chaque nuit à partir d'une requête OpenStreetMap et n'enregistre rien sur toi.
 Comment on compte et colore&nbsp;: <a href="{up}methods-fr.html">Méthodes</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1079,7 +1079,7 @@ Comment on compte et colore&nbsp;: <a href="{up}methods-fr.html">Méthodes</a> �
 <h2>Data &amp; licence</h2>
 <p class="muted">Všechna data &copy; <a href="https://www.openstreetmap.org/copyright">přispěvatelé
 OpenStreetMap</a>, pod licencí <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.
-Tahle stránka se každou noc znovu generuje z dotazu na Overpass a nic si o tobě neukládá.
+Tahle stránka se každou noc znovu generuje z dotazu na OpenStreetMap a nic si o tobě neukládá.
 Jak se počítá a barví: <a href="{up}methods-cs.html">Metody</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1153,7 +1153,7 @@ Jak se počítá a barví: <a href="{up}methods-cs.html">Metody</a> ·
 <h2>Dane i licencja</h2>
 <p class="muted">Wszystkie dane &copy; <a href="https://www.openstreetmap.org/copyright">autorzy
 OpenStreetMap</a>, na licencji <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.
-Ta strona jest co noc generowana od nowa z zapytania Overpass i nic o tobie nie zapisuje.
+Ta strona jest co noc generowana od nowa z zapytania OpenStreetMap i nic o tobie nie zapisuje.
 Jak liczymy i kolorujemy: <a href="{up}methods-pl.html">Metody</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1224,7 +1224,7 @@ Jak liczymy i kolorujemy: <a href="{up}methods-pl.html">Metody</a> ·
 <h2>Data &amp; licens</h2>
 <p class="muted">Alla data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps
 bidragsgivare</a>, under <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Den här
-sidan byggs om varje natt ur en Overpass-fråga och sparar inget om dig.
+sidan byggs om varje natt ur en OpenStreetMap-fråga och sparar inget om dig.
 Hur det räknas och färgläggs: <a href="{up}methods-sv.html">Metod</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1294,7 +1294,7 @@ Hur det räknas och färgläggs: <a href="{up}methods-sv.html">Metod</a> ·
 <h2>Data &amp; lisens</h2>
 <p class="muted">Alle data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, under <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Denne
-siden bygges på nytt hver natt fra en Overpass-spørring og lagrer ingenting om deg.
+siden bygges på nytt hver natt fra en OpenStreetMap-spørring og lagrer ingenting om deg.
 Slik telles og fargelegges det: <a href="{up}methods-no.html">Metode</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1367,7 +1367,7 @@ Slik telles og fargelegges det: <a href="{up}methods-no.html">Metode</a> ·
 <h2>Data ja lisenssi</h2>
 <p class="muted">Kaikki data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMapin
 tekijät</a>, lisenssillä <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Tämä
-sivu luodaan joka yö uudelleen Overpass-kyselystä eikä se tallenna sinusta mitään.
+sivu luodaan joka yö uudelleen OpenStreetMap-kyselystä eikä se tallenna sinusta mitään.
 Näin laskenta ja väritys toimivat: <a href="{up}methods-fi.html">Menetelmät</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1442,7 +1442,7 @@ Näin laskenta ja väritys toimivat: <a href="{up}methods-fi.html">Menetelmät</
 <h2>Gögn og leyfi</h2>
 <p class="muted">Öll gögn &copy; <a href="https://www.openstreetmap.org/copyright">framlagsaðilar
 OpenStreetMap</a>, undir <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>-leyfinu.
-Þessi síða er endurgerð á hverri nóttu úr Overpass-fyrirspurn og geymir ekkert um þig.
+Þessi síða er endurgerð á hverri nóttu úr OpenStreetMap-fyrirspurn og geymir ekkert um þig.
 Hvernig talið er og litað: <a href="{up}methods-is.html">Aðferð</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1514,7 +1514,7 @@ Hvernig talið er og litað: <a href="{up}methods-is.html">Aðferð</a> ·
 <h2>Andmed ja litsents</h2>
 <p class="muted">Kõik andmed &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, litsentsi <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a> alusel. Leht
-ehitatakse iga öö uuesti Overpassi päringu põhjal ega salvesta sinu kohta midagi.
+ehitatakse iga öö uuesti OpenStreetMapi päringu põhjal ega salvesta sinu kohta midagi.
 Kuidas kohti loetakse ja värvitakse: <a href="{up}methods-et.html">Meetodid</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1589,7 +1589,7 @@ Kuidas kohti loetakse ja värvitakse: <a href="{up}methods-et.html">Meetodid</a>
 <h2>Dati un licence</h2>
 <p class="muted">Visi dati &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 līdzstrādnieki</a>, saskaņā ar <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a> licenci. Šī
-lapa katru nakti tiek no jauna izveidota no Overpass vaicājuma un par tevi neko neuzglabā.
+lapa katru nakti tiek no jauna izveidota no OpenStreetMap vaicājuma un par tevi neko neuzglabā.
 Kā tiek skaitīts un iekrāsots: <a href="{up}methods-lv.html">Metodika</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1665,7 +1665,7 @@ Kā tiek skaitīts un iekrāsots: <a href="{up}methods-lv.html">Metodika</a> ·
 <h2>Duomenys ir licencija</h2>
 <p class="muted">Visi duomenys &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, pagal <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a> licenciją. Šis
-puslapis kas naktį perkuriamas iš Overpass užklausos ir apie tave nesaugo nieko.
+puslapis kas naktį perkuriamas iš OpenStreetMap užklausos ir apie tave nesaugo nieko.
 Kaip skaičiuojama ir spalvinama: <a href="{up}methods-lt.html">Metodai</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1739,7 +1739,7 @@ Kaip skaičiuojama ir spalvinama: <a href="{up}methods-lt.html">Metodai</a> ·
 <h2>Datos y licencia</h2>
 <p class="muted">Todos los datos &copy; <a href="https://www.openstreetmap.org/copyright">colaboradores
 de OpenStreetMap</a>, bajo la <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Esta
-página se regenera cada noche a partir de una consulta a Overpass y no guarda nada sobre ti.
+página se regenera cada noche a partir de una consulta a OpenStreetMap y no guarda nada sobre ti.
 Cómo se cuenta y se colorea: <a href="{up}methods-es.html">Métodos</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1813,7 +1813,7 @@ Cómo se cuenta y se colorea: <a href="{up}methods-es.html">Métodos</a> ·
 <h2>Dados e licença</h2>
 <p class="muted">Todos os dados &copy; <a href="https://www.openstreetmap.org/copyright">colaboradores
 do OpenStreetMap</a>, sob a <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Esta
-página é gerada de novo todas as noites a partir de uma consulta Overpass e não guarda nada sobre ti.
+página é gerada de novo todas as noites a partir de uma consulta OpenStreetMap e não guarda nada sobre ti.
 Como se conta e colore: <a href="{up}methods-pt.html">Métodos</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1889,7 +1889,7 @@ Como se conta e colore: <a href="{up}methods-pt.html">Métodos</a> ·
 <h2>Dati &amp; licenza</h2>
 <p class="muted">Tutti i dati &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, sotto licenza <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Questa
-pagina viene rigenerata ogni notte da una query Overpass e non salva nulla su di te.
+pagina viene rigenerata ogni notte da una query OpenStreetMap e non salva nulla su di te.
 Come si conta e si colora: <a href="{up}methods-it.html">Metodo</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -1965,7 +1965,7 @@ Come si conta e si colora: <a href="{up}methods-it.html">Metodo</a> ·
 <h2>Δεδομένα &amp; άδεια</h2>
 <p class="muted">Όλα τα δεδομένα &copy; <a href="https://www.openstreetmap.org/copyright">συνεισφέροντες
 του OpenStreetMap</a>, υπό την άδεια <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Αυτή
-η σελίδα κατασκευάζεται ξανά κάθε βράδυ από ερώτημα Overpass και δεν αποθηκεύει τίποτα για εσένα.
+η σελίδα κατασκευάζεται ξανά κάθε βράδυ από ερώτημα OpenStreetMap και δεν αποθηκεύει τίποτα για εσένα.
 Πώς μετριούνται και χρωματίζονται τα δεδομένα: <a href="{up}methods-el.html">Μέθοδος</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2042,7 +2042,7 @@ Come si conta e si colora: <a href="{up}methods-it.html">Metodo</a> ·
 <h2>Podatki in licenca</h2>
 <p class="muted">Vsi podatki &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, pod licenco <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Ta
-stran se vsako noč znova zgradi iz poizvedbe Overpass in o tebi ne shranjuje ničesar.
+stran se vsako noč znova zgradi iz poizvedbe OpenStreetMap in o tebi ne shranjuje ničesar.
 Kako se šteje in barva: <a href="{up}methods-sl.html">Metode</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2116,7 +2116,7 @@ Kako se šteje in barva: <a href="{up}methods-sl.html">Metode</a> ·
 <h2>Dáta a licencia</h2>
 <p class="muted">Všetky dáta &copy; <a href="https://www.openstreetmap.org/copyright">prispievatelia
 OpenStreetMap</a>, pod licenciou <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.
-Táto stránka sa každú noc znova generuje z dopytu na Overpass a nič si o tebe neukladá.
+Táto stránka sa každú noc znova generuje z dopytu na OpenStreetMap a nič si o tebe neukladá.
 Ako sa počíta a farbí: <a href="{up}methods-sk.html">Metódy</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2192,7 +2192,7 @@ Ako sa počíta a farbí: <a href="{up}methods-sk.html">Metódy</a> ·
 <h2>Adatok és licenc</h2>
 <p class="muted">Minden adat &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 közreműködők</a>, az <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a> licenc alatt. Ez
-az oldal minden éjjel újraépül egy Overpass-lekérdezésből, és semmit sem tárol rólad.
+az oldal minden éjjel újraépül egy OpenStreetMap-lekérdezésből, és semmit sem tárol rólad.
 Hogyan számolunk és színezünk: <a href="{up}methods-hu.html">Módszertan</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2264,7 +2264,7 @@ Hogyan számolunk és színezünk: <a href="{up}methods-hu.html">Módszertan</a>
 <h2>Podaci i licencija</h2>
 <p class="muted">Svi podaci &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, pod licencijom <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Ova
-stranica se svake noći iznova generira iz Overpass upita i o tebi ništa ne pohranjuje.
+stranica se svake noći iznova generira iz OpenStreetMap upita i o tebi ništa ne pohranjuje.
 Kako se broji i boji: <a href="{up}methods-hr.html">Metode</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2339,7 +2339,7 @@ Kako se broji i boji: <a href="{up}methods-hr.html">Metode</a> ·
 <h2>Date &amp; licență</h2>
 <p class="muted">Toate datele &copy; <a href="https://www.openstreetmap.org/copyright">contribuitorii
 OpenStreetMap</a>, sub <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Această
-pagină este regenerată în fiecare noapte dintr-o interogare Overpass și nu stochează nimic despre tine.
+pagină este regenerată în fiecare noapte dintr-o interogare OpenStreetMap și nu stochează nimic despre tine.
 Cum se numără și se colorează: <a href="{up}methods-ro.html">Metode</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2412,7 +2412,7 @@ Cum se numără și se colorează: <a href="{up}methods-ro.html">Metode</a> ·
 <h2>Данни и лиценз</h2>
 <p class="muted">Всички данни &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, под <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Страницата
-се генерира наново всяка нощ от заявка към Overpass и не съхранява нищо за теб.
+се генерира наново всяка нощ от заявка към OpenStreetMap и не съхранява нищо за теб.
 Как се брои и оцветява: <a href="{up}methods-bg.html">Методи</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2489,7 +2489,7 @@ contributors</a>, под <a href="https://opendatacommons.org/licenses/odbl/">OD
 <h2>Подаци и лиценца</h2>
 <p class="muted">Сви подаци &copy; <a href="https://www.openstreetmap.org/copyright">сарадници
 OpenStreetMap-а</a>, под лиценцом <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Ова
-страница се сваке ноћи изнова генерише из Overpass упита и о теби ништа не чува.
+страница се сваке ноћи изнова генерише из OpenStreetMap упита и о теби ништа не чува.
 Како се броји и боји: <a href="{up}methods-sr.html">Методе</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2561,7 +2561,7 @@ OpenStreetMap-а</a>, под лиценцом <a href="https://opendatacommons.o
 <h2>Podaci &amp; licenca</h2>
 <p class="muted">Svi podaci &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>, pod licencom <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Ova
-stranica se svake noći iznova generiše iz Overpass upita i ne čuva ništa o tebi.
+stranica se svake noći iznova generiše iz OpenStreetMap upita i ne čuva ništa o tebi.
 Kako se broji i boji: <a href="{up}methods-bs.html">Metode</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2636,7 +2636,7 @@ Kako se broji i boji: <a href="{up}methods-bs.html">Metode</a> ·
 <h2>Të dhëna &amp; licencë</h2>
 <p class="muted">Të gjitha të dhënat &copy; <a href="https://www.openstreetmap.org/copyright">kontribuesit e
 OpenStreetMap</a>, nën licencën <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Kjo
-faqe rigjenerohet çdo natë nga një kërkesë Overpass dhe nuk ruan asgjë për ty.
+faqe rigjenerohet çdo natë nga një kërkesë OpenStreetMap dhe nuk ruan asgjë për ty.
 Si numërohet dhe ngjyroset: <a href="{up}methods-sq.html">Metodologjia</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2710,7 +2710,7 @@ Si numërohet dhe ngjyroset: <a href="{up}methods-sq.html">Metodologjia</a> ·
 <h2>Податоци &amp; лиценца</h2>
 <p class="muted">Сите податоци &copy; <a href="https://www.openstreetmap.org/copyright">соработниците на
 OpenStreetMap</a>, под лиценцата <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Оваа
-страница се преизградува секоја ноќ од Overpass-барање и не чува ништо за тебе.
+страница се преизградува секоја ноќ од OpenStreetMap-барање и не чува ништо за тебе.
 Како се брои и обојува: <a href="{up}methods-mk.html">Методи</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2787,7 +2787,7 @@ OpenStreetMap</a>, под лиценцата <a href="https://opendatacommons.or
 <h2>Дані та ліцензія</h2>
 <p class="muted">Усі дані &copy; <a href="https://www.openstreetmap.org/copyright">учасники
 OpenStreetMap</a>, за ліцензією <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Ця
-сторінка перебудовується щоночі з Overpass-запиту і не зберігає нічого про тебе.
+сторінка перебудовується щоночі з OpenStreetMap-запиту і не зберігає нічого про тебе.
 Як усе рахується й фарбується: <a href="{up}methods-uk.html">Методи</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2861,7 +2861,7 @@ OpenStreetMap</a>, за ліцензією <a href="https://opendatacommons.org/
 <h2>Дадзеныя і ліцэнзія</h2>
 <p class="muted">Усе дадзеныя &copy; <a href="https://www.openstreetmap.org/copyright">удзельнікі
 OpenStreetMap</a>, паводле <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Гэтая
-старонка перабудоўваецца кожную ноч з запыту Overpass і не захоўвае пра цябе нічога.
+старонка перабудоўваецца кожную ноч з запыту OpenStreetMap і не захоўвае пра цябе нічога.
 Як усё лічыцца і афарбоўваецца: <a href="{up}methods-be.html">Метады</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2934,7 +2934,7 @@ OpenStreetMap</a>, паводле <a href="https://opendatacommons.org/licenses/
 <h2>Dades i llicència</h2>
 <p class="muted">Totes les dades &copy; <a href="https://www.openstreetmap.org/copyright">col·laboradors
 d'OpenStreetMap</a>, sota la <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Aquesta
-pàgina es regenera cada nit a partir d'una consulta a Overpass i no desa res sobre tu.
+pàgina es regenera cada nit a partir d'una consulta a OpenStreetMap i no desa res sobre tu.
 Com es compta i s'acoloreix: <a href="{up}methods-ca.html">Mètodes</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>
@@ -2998,7 +2998,7 @@ Com es compta i s'acoloreix: <a href="{up}methods-ca.html">Mètodes</a> ·
         "footer": """<h2>データとライセンス</h2>
 <p class="muted">すべてのデータは &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 contributors</a>、<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>ライセンスの下で提供されています。
-このページはOverpassクエリから毎晩再生成され、あなたについて何も保存しません。
+このページはOpenStreetMapクエリから毎晩再生成され、あなたについて何も保存しません。
 数え方と色分けの方法: <a href="{up}methods-ja.html">方法</a> ·
 <a href="{up}impressum.html">Impressum</a> ·
 <a href="{up}datenschutz.html">Datenschutz</a></p>

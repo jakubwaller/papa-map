@@ -5,12 +5,14 @@ import time
 from datetime import datetime, timezone
 
 from .classify import is_highchair_place
-from . import (delta, export, leaderboard, osm, pages, stats, sweep_cache, timezones,
-               toilet_counts)
+from . import (delta, export, leaderboard, osm, pages, postpass, stats, sweep_cache,
+               timezones, toilet_counts)
 from .room_choices import answer_men_only_table, answer_play_table, answer_status_table
 from .config import (AREA_COUNTRY, AREAS_PATH, BUNDESLAENDER, CITY_AREAS,
                      GEOJSON_PATH, HIGHCHAIR_GEOJSON_PATH, HISTORY_PATH,
-                     PAGES_DIR, PLAY_GEOJSON_PATH, STATS_PATH, SWEEP_FIXED_ROUNDS,
+                     OVERPASS_BACKUP_AFTER_DAYS, OVERPASS_BACKUP_AREAS,
+                     PAGES_DIR, PLAY_GEOJSON_PATH, POSTPASS_URL, STATS_PATH,
+                     SWEEP_FIXED_ROUNDS,
                      SWEEP_CACHE_DIR, SWEEP_CACHE_MAX_DAYS,
                      SWEEP_DEADLINE_S, SWEEP_PAUSE_S, SWEEP_ROUNDS,
                      TOILETS_COUNTS_PATH,
@@ -71,8 +73,8 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
                  cities=None, history_path=None,
                  play_geojson_path=None, highchair_geojson_path=None,
                  counts_path=None, counts_period_days=None,
-                 areas_path=None, areas_bbox_path=None):
-    """One idempotent build: Overpass (per sweep area) -> classify -> GeoJSON +
+                 areas_path=None, areas_bbox_path=None, postpass_answers=None):
+    """One idempotent build: OSM (per sweep area) -> classify -> GeoJSON +
     play_places.geojson + stats.json + the per-Bundesland pages, plus (on a
     full build) the per-region history and the leaderboard pages rendered from
     it. An area whose queries fail on every
@@ -81,7 +83,12 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
     after a cool-down, until SWEEP_DEADLINE_S; an area still failing then is
     built from its last good answer (sweep_cache), and only one with no such
     answer aborts the build, before anything is written (old files survive).
-    A taginfo failure only degrades the global block to the previous one."""
+    A taginfo failure only degrades the global block to the previous one.
+
+    With `postpass_answers` (postpass.answers, what the nightly passes) Postpass
+    is asked first and Overpass is only the backup: an area Postpass left out is
+    built from its saved answer, and swept with Overpass, in a single round,
+    once that is OVERPASS_BACKUP_AFTER_DAYS old."""
     areas = areas or sweep_areas()
     # The leaderboard compares regions over time, so it only makes sense on
     # the full default build: a partial or single-area sweep writing history
@@ -188,7 +195,35 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
     remaining = list(areas)
     remaining_cities = list(cities)
     last_exc: Exception | None = None
+    given_up_cities: list = []
+    given_up_areas: list = []
     sweep_cache.prune(SWEEP_CACHE_DIR, SWEEP_CACHE_MAX_DAYS)
+
+    def saved_age(area) -> float:
+        return sweep_cache.age(SWEEP_CACHE_DIR, sweep_ql(*area), today, SWEEP_CACHE_MAX_DAYS)
+
+    answered: dict[str, dict] = {}  # Overpass query -> Postpass's answer to it
+    if postpass_answers is not None:
+        try:
+            answered = postpass_answers(areas, cities, today)
+        except Exception as exc:
+            print(f"  WARN Postpass gave no data tonight: {exc}", file=sys.stderr)
+        left_out = sorted((a for a in areas if sweep_ql(*a) not in answered),
+                          key=lambda a: -saved_age(a))
+        backup = [a for a in left_out
+                  if saved_age(a) >= OVERPASS_BACKUP_AFTER_DAYS][:OVERPASS_BACKUP_AREAS]
+        given_up_areas = [a for a in left_out if a not in backup]
+        remaining = [a for a in areas if a not in given_up_areas]
+        given_up_cities = [c for c in cities if changing_table_ids_ql(*c[1:]) not in answered]
+        remaining_cities = [c for c in cities if c not in given_up_cities]
+        rounds = 1
+
+    def fetch(ql: str, **kwargs) -> dict:
+        return answered[ql] if ql in answered else overpass_fetch(ql, **kwargs)
+
+    def rota(ql: str) -> int:
+        """The weekly rota spares Overpass; Postpass's answer is already here."""
+        return 1 if ql in answered else counts_period
 
     def sweep_area(area_name: str, admin_level: str, saved: dict | None = None) -> None:
         """Sweep one area into the night's collections, or raise. `saved` is
@@ -196,7 +231,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         night: no query is sent then, the toilet count included."""
         nonlocal counts_fellback, counts_reused
         ql = sweep_ql(area_name, admin_level)
-        sweep = overpass_fetch(ql) if saved is None else saved
+        sweep = fetch(ql) if saved is None else saved
         _note_base(sweep)
         # The toilets are recounted on the area's night of the rota
         # (toilet_counts.is_due) — and whenever the sweep came back
@@ -206,7 +241,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         count_ql = toilets_counts_ql(area_name, admin_level)
         count_key = toilet_counts.query_hash(count_ql)
         recount = (not sweep.get("elements") or toilet_counts.is_due(
-            counts_cache, area_name, admin_level, today, counts_period,
+            counts_cache, area_name, admin_level, today, rota(count_ql),
             query=count_key))
         remember = False
         # Set when a cached count stands in for a recount that failed
@@ -230,7 +265,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
                           f"{4 * max(counts_period, 1)} d, and a count "
                           "still failing then fails the area")
             try:
-                count_answer = _fetch_count(overpass_fetch if saved is None else _no_query,
+                count_answer = _fetch_count(fetch if saved is None else _no_query,
                                             count_ql, sweep)
                 _note_base(count_answer)
                 counts = osm.parse_counts(count_answer)
@@ -320,9 +355,9 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         # nothing, and saved, that empty answer would stand for a week.
         hc_host = sweep.get(osm.ANSWERED_BY)
         if saved is None and toilet_counts.due_by_age(
-                area_name, hc_hit[1] if hc_hit else None, today, counts_period):
+                area_name, hc_hit[1] if hc_hit else None, today, rota(hc_ql)):
             try:
-                hc_answer = overpass_fetch(hc_ql, **({"urls": [hc_host]} if hc_host else {}))
+                hc_answer = fetch(hc_ql, **({"urls": [hc_host]} if hc_host else {}))
             except Exception as exc:
                 kept = (f"keeping its answer from {hc_hit[1]} d ago" if hc_hit
                         else "no high-chair places from this area tonight")
@@ -364,8 +399,6 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
     # Per area/city: failures a later round cannot fix (osm.is_transient).
     # Keyed by kind as well: Berlin and Hamburg are both an area and a city.
     hard_fails: dict[tuple[str, str], int] = {}
-    given_up_cities: list = []
-    given_up_areas: list = []
     rnd = 0
     while True:
         if rnd:
@@ -426,7 +459,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
                 failed_cities.extend(remaining_cities[i:])
                 break
             try:
-                ids = overpass_fetch(changing_table_ids_ql(area_name, admin_level))
+                ids = fetch(changing_table_ids_ql(area_name, admin_level))
                 _note_base(ids)
                 # Every listed city has changing tables in reality, so zero
                 # elements means the area didn't resolve — same stale-mirror
@@ -453,8 +486,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         # tail of the round, and a fallback never refreshes the cache, so a
         # fixed tail would see all its answers expire together. Stable, so a
         # night where everything is equally fresh keeps the canonical order.
-        remaining = sorted(remaining, key=lambda a: -sweep_cache.age(
-            SWEEP_CACHE_DIR, sweep_ql(*a), today, SWEEP_CACHE_MAX_DAYS))
+        remaining = sorted(remaining, key=lambda a: -saved_age(a))
         failed = []
         late = []
         for i, (area_name, admin_level) in enumerate(remaining):
@@ -709,4 +741,4 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
 
 
 if __name__ == "__main__":
-    print(run_pipeline())
+    print(run_pipeline(postpass_answers=postpass.answers if POSTPASS_URL else None))

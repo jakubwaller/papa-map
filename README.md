@@ -42,7 +42,7 @@ How each of these works and why it was built that way: [`docs/FEATURES.md`](docs
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pipeline.run                 # ~5 min: Overpass -> web/data/*.json + web/wickeltische/
+python -m pipeline.run                 # ~1 min: OSM -> web/data/*.json + web/wickeltische/
 python3 -m http.server -d web 8000     # http://127.0.0.1:8000
 ```
 
