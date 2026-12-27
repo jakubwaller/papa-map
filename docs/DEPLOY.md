@@ -163,8 +163,8 @@ oldest first, and the leaderboard, toilet counts and high chairs wait. The ops m
 that third day. A server with no saved answers and no `toilets_counts.json` cannot build all 184
 areas until Postpass is back. A boundary that was broken in OSM on the day it was fetched is fetched
 again after deleting its file. The free service comes without any promise, and its
-[terms](https://postpass.geofabrik.de/) allow one query at a time under a client name of our own
-(`PAPAMAP_POSTPASS_CLIENT`). To go back to Overpass alone, run the build with
+[terms](https://postpass.geofabrik.de/) allow one query at a time from a client that says who it is
+(`PAPAMAP_POSTPASS_CLIENT`, `papamap.de` by default). To go back to Overpass alone, run the build with
 `-e PAPAMAP_POSTPASS_URL=`; the timings and rounds described below are that build's.
 The build peaks at about 630 MB of memory, 360 MB from Overpass alone (measured on a Mac).
 

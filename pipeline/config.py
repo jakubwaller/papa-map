@@ -94,8 +94,8 @@ OVERPASS_TRIP_MAX_S = float(os.environ.get("PAPAMAP_OVERPASS_TRIP_MAX_S", "7200"
 # the URL to nothing and every query goes to Overpass, as before.
 POSTPASS_URL = os.environ.get("PAPAMAP_POSTPASS_URL",
                               "https://postpass.geofabrik.de/api/interpreter")
-# Their terms ask for a client name of our own, not a library's.
-POSTPASS_CLIENT = os.environ.get("PAPAMAP_POSTPASS_CLIENT", "changing-table-map/1.0")
+# Their terms ask every client to identify itself.
+POSTPASS_CLIENT = os.environ.get("PAPAMAP_POSTPASS_CLIENT", "papamap.de (+https://papamap.de)")
 POSTPASS_TIMEOUT_S = 300
 # Fewer than this worldwide is a half-loaded database, not a night of deletions
 # (103,491 objects and 532,641 toilets on 2026-12-27).
