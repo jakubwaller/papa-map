@@ -1590,7 +1590,7 @@ def _build_details(build: dict | None, now: datetime, stats: dict | None) -> str
     if failed_counts:
         p.append('<p class="bad">Toilet count failed tonight, last count kept for '
                  + esc(", ".join(failed_counts)) + ". The cache drops a count "
-                 "after four periods (28 days on the weekly rota); an area whose "
+                 "after a year (28 days in an Overpass-only build); an area whose "
                  "count is still failing then fails the build.</p>\n")
     if build["warns"]:
         groups = group_warns(build["warns"])

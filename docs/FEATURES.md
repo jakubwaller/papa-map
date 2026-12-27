@@ -85,7 +85,7 @@ measured on 19 Aug 2026 as an empty reply at 60.14 s for the country whole.
   mirror cannot vouch for an area database this one never had. The other
   direction is forgiving: next to a sweep with objects, a recount that fails
   (or answers one number, nothing, or two zeros) keeps the cached count, up to
-  the cache's four-period limit (28 days), because failing the whole build
+  the cache's limit (a year; 28 days in an Overpass-only build), because failing the whole build
   over a statistic is out of proportion. Those fallbacks are counted apart
   from the rota's reuse in the log and shown on the ops page, so a count that
   keeps failing is noticed before the cache drops it and the area fails the
