@@ -183,6 +183,9 @@ deploy takes the cost off the night. Rebuild the `delta` image in the same deplo
 follower carries high-chair edits across rebases (`hc_carry` in its state file) and emits
 their delta key.
 
+Queries to one host are at least 20 s apart (`PAPAMAP_OVERPASS_MIN_INTERVAL_S`), so about 300
+queries take about 100 minutes.
+
 **Earlier than 02:00 is not an option on this host:** the VPS runs Europe/Berlin, and 01:00
 CEST is 23:00 UTC of the *previous* day. The rota dates its entries and the leaderboard its
 history in UTC, so on the night of the spring clock change two builds would share one UTC
