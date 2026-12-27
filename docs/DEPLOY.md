@@ -159,9 +159,9 @@ host's computing time per day (it refused everything after about 60 queries on 2
 Overpass-only build needs about 300.
 When Postpass gives nothing, a WARN line says so on the ops page and each area is built from its
 saved answer; Overpass is asked only for areas whose answer is 3 days old, at most 40 a night,
-oldest first (about 50 queries, simulated over three weeks), and the leaderboard waits. The ops
-mail says so from that third day. A server with no saved answers at all needs five such nights
-before a build succeeds. A boundary that was broken in OSM on the day it was fetched is fetched
+oldest first, and the leaderboard, toilet counts and high chairs wait. The ops mail says so from
+that third day. A server with no saved answers and no `toilets_counts.json` cannot build all 184
+areas until Postpass is back. A boundary that was broken in OSM on the day it was fetched is fetched
 again after deleting its file. The free service comes without any promise, and its
 [terms](https://postpass.geofabrik.de/) allow one query at a time under a client name of our own
 (`PAPAMAP_POSTPASS_CLIENT`). To go back to Overpass alone, run the build with

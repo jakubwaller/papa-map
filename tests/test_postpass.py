@@ -245,7 +245,7 @@ def test_a_long_outage_keeps_every_area_and_ring_on_one_query_an_area(
     chair = {"type": "node", "id": 77, "lat": 50.0, "lon": 9.0, "tags": {"highchair": "yes"}}
     fake = _fake_overpass(load_fixture, hc=[chair])
     _run_on(tmp_path, load_fixture, fake, NOW)
-    for night in range(1, 21):
+    for night in range(1, 36):  # past the four weeks a cached count used to last
         fake.areas_seen.clear()
         fake.hc_seen.clear()
         run.run_pipeline(
@@ -257,8 +257,7 @@ def test_a_long_outage_keeps_every_area_and_ring_on_one_query_an_area(
         assert max(_stats(tmp_path)["fallback_areas"].values()) <= 7
         rings = json.loads((tmp_path / "hc.geojson").read_text(encoding="utf-8"))["features"]
         assert [f["properties"]["osm_id"] for f in rings] == [77]
-        # The tables, plus the odd count and high chair on their own night of 28.
-        assert len(set(fake.areas_seen)) <= 4 and len(fake.areas_seen) + len(fake.hc_seen) <= 8
+        assert len(fake.areas_seen) == (0 if night < 3 else 4) and fake.hc_seen == []
 
 
 def test_with_postpass_down_overpass_gets_the_oldest_areas_up_to_the_cap(

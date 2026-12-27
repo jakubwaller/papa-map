@@ -197,9 +197,11 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
     last_exc: Exception | None = None
     given_up_cities: list = []
     given_up_areas: list = []
-    # The high chairs' saved answers may stand in as long as a cached toilet
-    # count does (_usable_count): a stale ring beats a lost one.
-    hc_max_days = max(SWEEP_CACHE_MAX_DAYS, 4 * counts_period)
+    # A cached toilet count and a saved high-chair answer may stand in for four
+    # of these periods. With Postpass that is a year: in an outage Overpass's few
+    # queries all go to the tables, and an old count must not fail the build.
+    kept_period = counts_period if postpass_answers is None else 13 * counts_period
+    hc_max_days = max(SWEEP_CACHE_MAX_DAYS, 4 * kept_period)
     sweep_cache.prune(SWEEP_CACHE_DIR, hc_max_days)
 
     def saved_age(area) -> float:
@@ -225,11 +227,12 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
         return answered[ql] if ql in answered else overpass_fetch(ql, **kwargs)
 
     def rota(ql: str) -> int:
-        """The weekly rota spares Overpass. Postpass's answer is already here; as
-        the backup, Overpass's few queries go to the tables, not to counts."""
+        """How often to ask for a count or the high chairs: weekly spares
+        Overpass, Postpass's answer is already here, and while Postpass is down
+        whatever is kept will do."""
         if ql in answered:
             return 1
-        return counts_period if postpass_answers is None else 4 * counts_period
+        return counts_period if answered or postpass_answers is None else 4 * kept_period
 
     def sweep_area(area_name: str, admin_level: str, saved: dict | None = None) -> None:
         """Sweep one area into the night's collections, or raise. `saved` is
@@ -261,14 +264,14 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
             # one already passed that check on its own night, so it may
             # fall back too (Andorra, the Northwest Territories).
             usable = (_usable_count(counts_cache.get(area_name), admin_level,
-                                    count_key, today, counts_period)
+                                    count_key, today, kept_period)
                       if sweep.get("elements") or saved is not None else None)
             # The fallback takes only an entry at most four periods
             # old (the cache's own bound), and past that a failing
             # count fails the area again. Say so in the log, where
             # the ops page's warning list picks it up.
             prune_note = (f"; the cache drops it after "
-                          f"{4 * max(counts_period, 1)} d, and a count "
+                          f"{4 * max(kept_period, 1)} d, and a count "
                           "still failing then fails the area")
             try:
                 count_answer = _fetch_count(fetch if saved is None else _no_query,
@@ -733,7 +736,7 @@ def run_pipeline(geojson_path=None, stats_path=None, areas=None,
                                   "date": today.isoformat()}
         try:
             toilet_counts.save(
-                counts_path, toilet_counts.prune(counts_cache, today, counts_period))
+                counts_path, toilet_counts.prune(counts_cache, today, kept_period))
         except OSError as exc:
             print(f"  WARN toilet counts not saved to {counts_path}: {exc} — "
                   "every area is recounted tomorrow", file=sys.stderr)

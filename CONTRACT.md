@@ -12,8 +12,8 @@
 > `type=building`, `type=collection`) are no longer on the map: 7 places on the day of the change.
 > When Postpass gives nothing, an area is built from its saved answer (`fallback_areas`, v99); Overpass is asked, in
 > one round, only for areas whose saved answer is 3 days old, at most 40 a night, and `history.json` and the
-> leaderboard keep their last day. Saved high-chair answers stand in for up to 28 days instead of 7, like the
-> toilet counts, so an outage does not take their rings off the map. The ops check alerts when most areas are on an
+> leaderboard keep their last day. Meanwhile the toilet counts and high chairs stay as they were (up to a year;
+> 28 days in the Overpass-only build, where the high chairs had 7). The ops check alerts when most areas are on an
 > older sweep and the backup has stepped in. `PAPAMAP_POSTPASS_URL=` (empty) restores the Overpass-only build. The area pages' and the leaderboard's
 > footers say "OpenStreetMap query" instead of "Overpass query", in every language. No shell pin bump.
 
