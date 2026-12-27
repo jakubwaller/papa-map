@@ -596,6 +596,15 @@ def test_a_429_is_waited_out_on_the_retry_and_on_the_next_call(monkeypatch, cloc
     assert at == [1000, 1030, 1060]
 
 
+def test_a_429_from_the_balancer_holds_back_gall_too(monkeypatch, clock):
+    monkeypatch.setattr(osm, "slot_wait_s", lambda url: 0)
+    at = _timed_get(monkeypatch, clock, [429, 200])
+    fetch_overpass("out;", retries=1,
+                   urls=["https://overpass-api.de/api/interpreter",
+                         "https://gall.openstreetmap.de/api/interpreter"])
+    assert at == [1000, 1030]
+
+
 def test_a_406_rests_the_host_without_a_retry_and_falls_over(monkeypatch):
     get, seen, _ = _fake_get([406, 200])
     monkeypatch.setattr(osm.requests, "get", get)

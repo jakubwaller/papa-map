@@ -262,7 +262,8 @@ def fetch_overpass(ql: str, urls=None, retries=None, backoff=None) -> dict:
     """Fetch from Overpass, trying each mirror in turn and retrying transient
     failures (429/5xx, timeouts, transport errors) with exponential backoff.
     Queries to one host start at least OVERPASS_MIN_INTERVAL_S apart, and
-    OVERPASS_RATE_LIMIT_WAIT_S after a 429, across calls too.
+    OVERPASS_RATE_LIMIT_WAIT_S after a 429, across calls too; the
+    OVERPASS_STATUS_HOSTS count as one host for this.
     A host-specific 4xx (403, 406, ...) rests that host and falls over to the
     next one without a retry; any other non-transient status (e.g. 400)
     raises at once — mirrors won't differ. A
@@ -283,12 +284,13 @@ def fetch_overpass(ql: str, urls=None, retries=None, backoff=None) -> dict:
             resting += 1
             continue
         for attempt in range(retries):
-            st = _state(url)
-            wait = max(slot_wait_s(url), st["next"] - time.monotonic())
+            # The status hosts are one operator seeing one IP: they share "next".
+            pace = _state("overpass-api.de" if _host(url) in OVERPASS_STATUS_HOSTS else url)
+            wait = max(slot_wait_s(url), pace["next"] - time.monotonic())
             if wait > 0:
                 time.sleep(wait)
             # From the start of the request: a slow query has already paused.
-            st["next"] = time.monotonic() + OVERPASS_MIN_INTERVAL_S
+            pace["next"] = time.monotonic() + OVERPASS_MIN_INTERVAL_S
             try:
                 data = _fetch_once(url, ql)
             except requests.HTTPError as exc:
@@ -301,7 +303,7 @@ def fetch_overpass(ql: str, urls=None, retries=None, backoff=None) -> dict:
                     raise
                 last_exc = exc
                 if code == 429:
-                    st["next"] = time.monotonic() + OVERPASS_RATE_LIMIT_WAIT_S
+                    pace["next"] = time.monotonic() + OVERPASS_RATE_LIMIT_WAIT_S
             except StaleMirror as exc:
                 _rest_stale(url, exc)
                 last_exc = exc

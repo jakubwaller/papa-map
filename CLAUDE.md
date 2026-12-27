@@ -71,7 +71,7 @@ exhausting their retries rest it too, and a round in which every host is resting
 The night of 2026-08-23 (IPv4 banned, mirrors 500) the pipeline sent thousands of requests at
 hosts that had stopped talking to it; the breaker is what keeps a ban from being earned twice.
 Don't trade it for more retries. It also paces: queries to one host start at least 20 s apart,
-a 429 holds that host for 30 s, and a 406 (our user agent banned by hand) rests it without a
+a 429 holds that host for 30 s (overpass-api.de and gall count as one), and a 406 (our user agent banned by hand) rests it without a
 retry. The operator bans IPs that ignore these, this IP is shared with beer-map and Dopivatel,
 and since 2026-12-25 the status page reports no rate limit that would space us.
 
