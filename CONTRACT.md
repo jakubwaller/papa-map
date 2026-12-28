@@ -1,5 +1,22 @@
 # papa-map — build contract (v0)
 
+> **v120 amendment (27 Dec 2026, Postpass is the nightly source, Overpass the backup): no data shape change.**
+> `pipeline/postpass.py` asks Postpass (Geofabrik's SQL endpoint over OSM) for every table, play place, high chair
+> and toilet on the planet in two queries and assigns them to areas itself, against boundaries it keeps for 30 days
+> in `web-data/private/boundaries/`. `run.py` gets the answers in Overpass's shape under the Overpass query each one
+> replaces, so classification, `sweep_cache` and `toilets_counts.json` are unchanged. An object belongs to the area
+> that contains the middle of its bounding box. Overpass's area filter took in more: 8 of its 49 tables for Essen
+> are in Gelsenkirchen, Bochum, Mülheim and Velbert.
+> On a Postpass night the toilet counts and the high chairs leave their weekly rota (v110) and are tonight's for every area, and
+> `data_base` is Postpass's own data timestamp. Relations of a type Postpass does not carry (`type=site`,
+> `type=building`, `type=collection`) are no longer on the map: 7 places on the day of the change.
+> When Postpass gives nothing, an area is built from its saved answer (`fallback_areas`, v99); Overpass is asked, in
+> one round, only for areas whose saved answer is 3 days old, at most 40 a night, and `history.json` and the
+> leaderboard keep their last day. Meanwhile the toilet counts and high chairs stay as they were (up to a year;
+> 28 days in the Overpass-only build, where the high chairs had 7). The ops check alerts when most areas are on an
+> older sweep and the backup has stepped in. `PAPAMAP_POSTPASS_URL=` (empty) restores the Overpass-only build. The area pages' and the leaderboard's
+> footers say "OpenStreetMap query" instead of "Overpass query", in every language. No shell pin bump.
+
 > **v119 amendment (16 Nov 2026, the pipeline stops emitting `mapcomplete_url`; the "v82" step of the v80 deprecation): one property removed.**
 > Tables and play places no longer carry `mapcomplete_url` (`export.build_features` / `build_play_features`;
 > `export._mapcomplete_url` is deleted). Clients derive the deep link from `osm_url` and the coordinates

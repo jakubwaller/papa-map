@@ -134,6 +134,8 @@ def test_group_warns_folds_repeats_and_drops_query_urls():
     many = [f"WARN area{i}: failed" for i in range(50)]
     rows = ops_page.group_warns(many, limit=40)
     assert len(rows) == 41 and rows[-1] == (10, "… 10 more distinct warnings")
+    down = "WARN Postpass gave no data tonight: gone"
+    assert ops_page.group_warns([*many, *many, down], limit=40)[0] == (1, down)
 
 
 def test_page_shows_warning_groups_not_every_line():

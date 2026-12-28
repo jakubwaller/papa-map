@@ -151,6 +151,23 @@ in `pipeline.log`; the 48 h stale-dataset alert is the backstop for that.
 Outside Docker the equivalent line is
 `0 2 * * * cd /path/to/papa-map && ./.venv/bin/python -m pipeline.run >> pipeline.log 2>&1`.
 
+**Where the data comes from (since 27 Dec 2026).** The build asks Postpass, Geofabrik's SQL
+endpoint over OSM (`pipeline/postpass.py`): two queries for the whole planet, about 60 MB and
+under a minute, plus ten small ones when the area boundaries in `web-data/private/boundaries/`
+(30 MB) are missing or 30 days old. Overpass is only the backup, because it caps this
+host's computing time per day (it refused everything after about 60 queries on 27 Dec 2026) and an
+Overpass-only build needs about 300.
+When Postpass gives nothing, a WARN line says so on the ops page and each area is built from its
+saved answer; Overpass is asked only for areas whose answer is 3 days old, at most 40 a night,
+oldest first, and the leaderboard, toilet counts and high chairs wait. The ops mail says so from
+that third day. A server with no saved answers and no `toilets_counts.json` cannot build all 184
+areas until Postpass is back. A boundary that was broken in OSM on the day it was fetched is fetched
+again after deleting its file. The free service comes without any promise, and its
+[terms](https://postpass.geofabrik.de/) allow one query at a time from a client that says who it is
+(`PAPAMAP_POSTPASS_CLIENT`, `papamap.de` by default). To go back to Overpass alone, run the build with
+`-e PAPAMAP_POSTPASS_URL=`; the timings and rounds described below are that build's.
+The build peaks at about 630 MB of memory, 360 MB from Overpass alone (measured on a Mac).
+
 **02:00, and it stays there — do not move it earlier.** The 46-country build measured 80
 minutes from 02:00 on 2026-09-05, when it was still 208 queries (73 sweeps, 73 counts, 62
 leaderboard cities); the ops mail below runs right after the build, so it reads a finished

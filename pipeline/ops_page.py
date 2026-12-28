@@ -331,13 +331,15 @@ def group_warns(warns: list[str], limit: int = 40) -> list[tuple[int, str]]:
     Per-area failures differ only by the area and the query URL, so the URL
     is dropped and the area kept — "Poznań: 500 Server Error" is one row per
     area, which is what you want to read. Past `limit` rows the rest is one
-    summary row."""
+    summary row. Postpass comes first: one line about it explains a hundred
+    areas'."""
     counts: dict[str, int] = {}
     for w in warns:
         key = re.sub(r"\s+for url:.*$", "", w)
         key = re.sub(r"\?data=\S*", "?data=…", key)
         counts[key] = counts.get(key, 0) + 1
-    rows = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    rows = sorted(counts.items(),
+                  key=lambda kv: (not kv[0].startswith("WARN Postpass"), -kv[1], kv[0]))
     out = [(n, msg) for msg, n in rows[:limit]]
     rest = rows[limit:]
     if rest:
@@ -1588,7 +1590,7 @@ def _build_details(build: dict | None, now: datetime, stats: dict | None) -> str
     if failed_counts:
         p.append('<p class="bad">Toilet count failed tonight, last count kept for '
                  + esc(", ".join(failed_counts)) + ". The cache drops a count "
-                 "after four periods (28 days on the weekly rota); an area whose "
+                 "after a year (28 days in an Overpass-only build); an area whose "
                  "count is still failing then fails the build.</p>\n")
     if build["warns"]:
         groups = group_warns(build["warns"])

@@ -45,7 +45,8 @@ services:
     # suite keep their conservative default while papamap.de builds Europe.
     # Overridable per run: `docker compose run -e PAPAMAP_COUNTRIES=dk ...`.
     #
-    # 49 countries = 184 sweep areas = about 270 Overpass queries a night
+    # Two Postpass queries a night (pipeline/postpass.py). Built from Overpass
+    # alone: 49 countries = 184 sweep areas = about 270 queries a night
     # (184 sweeps + roughly a seventh of the 184 toilets counts, on the rota
     # of 2026-09-05 + 62 leaderboard cities; the 46-country night was 208
     # before the rota, measured at 80 min). The cron sits at 02:00

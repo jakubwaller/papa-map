@@ -827,6 +827,22 @@ def test_an_area_built_from_an_old_sweep_alerts_after_5_days(tmp_path):
                          "Missouri (5 d)"] if alert else [])
 
 
+def test_most_areas_on_an_older_sweep_alert_once_the_backup_steps_in(tmp_path):
+    # Postpass down for good: the Overpass backup keeps every area under the 5
+    # days above, so without this the mail would go quiet.
+    for i, (ages, alert) in enumerate((({"Hessen": 2, "Bayern": 2}, False),
+                                       ({"Hessen": 4}, False),
+                                       ({"Hessen": 4, "Bayern": 1}, True))):
+        (tmp_path / str(i)).mkdir()
+        stats = {**fresh_stats(TUESDAY), "fallback_areas": ages,
+                 "area_tz": dict.fromkeys(("Hessen", "Bayern", "Berlin"), "Europe/Berlin")}
+        anomalies, _, _, _ = run(tmp_path / str(i), stats=stats,
+                                 gj=geojson([("node", 1, "unknown")]), now=TUESDAY)
+        assert [a for a in anomalies if "older sweep" in a] == (
+            ["2 of 3 areas built from an older sweep, up to 4 d old — is Postpass down?"]
+            if alert else [])
+
+
 def _cs(day, lon, lat):
     """An OSMCha changeset feature: a bbox polygon around one pin."""
     ring = [[lon, lat], [lon + 0.001, lat], [lon + 0.001, lat + 0.001],
