@@ -14,9 +14,9 @@ import { loadFeatures, loadPlaces, placeFeatures, splitPlaces, filterFeatures, c
          mergeFeatureCollection, isDeltaFresh, foldOpen, roomAnsweredHere, applyAnswerOverrides, mergeAnswerOverride,
          deltaFingerprint, isDeltaOlder, resolvePopupObj,
          geoFailKey, pruneAnswerOverrides, resolveDataUrl, selectAddedPlace, addWatchSince, flightLength, flightMs,
-         zoneForFeature, nearestFeature, parseSavedView, WHEELCHAIR_STATES } from "./datasource.js?v=app114";
+         zoneForFeature, nearestFeature, parseSavedView, WHEELCHAIR_STATES } from "./datasource.js?v=app115";
 import { STRINGS, LANGS, DEFAULT_LANG, NUMBER_LOCALE, pickLang, fmt,
-         canonicalUrl, langUrl, isCrawler, VENUE_THANKS, VENUE_AFTER } from "./i18n.js?v=app114";
+         canonicalUrl, langUrl, isCrawler, VENUE_THANKS, VENUE_AFTER } from "./i18n.js?v=app115";
 import { LIVE, endpoints, startLogin, finishLogin, userInfo, ensureUserInfo, revoke, getToken, getUser,
          getUserId, setLogin, clearLogin, takeIntent, keepRoundTripAcrossRestarts, dropStaleRoundTrip, preferReturn,
          roomChoices, roomChoicesMore, roomPatch, tablePatch,
@@ -25,7 +25,7 @@ import { LIVE, endpoints, startLogin, finishLogin, userInfo, ensureUserInfo, rev
          HIGHCHAIR_CHOICES, isHighchairChoice, isHighchairVenue, highchairPatch,
          isWheelchairChoice, wheelchairPatch,
          DESCRIPTION_CHOICE, DESCRIPTION_MAX, descriptionPatch,
-         writeTags } from "./osm.js?v=app114";
+         writeTags } from "./osm.js?v=app115";
 // "Mein PapaMap" (CONTRACT.md v39): pure logic only, the same split
 // datasource.js keeps — the dialog's DOM and the changesets fetch are below,
 // next to the offline dialog's own wiring.
@@ -33,7 +33,7 @@ import { answeredPercent, areaAnswered, areaPercent, siteAnswered, sitePercent, 
          isSaved, addSaved, removeSaved,
          extractAnswers, mergeAnswers, newestClosedAt, buildFeatureGrid, answersInArea, totalAnswers,
          changesetsUrl, pageBoundary, advanceBackfillCursor, reopenGap, refreshApplies,
-         INTRO_KEY, introKind, INTRO_FEATURES } from "./me.js?v=app114";
+         INTRO_KEY, introKind, INTRO_FEATURES } from "./me.js?v=app115";
 // The store app's seam (app/). On the website isNative() is false and every
 // branch below that asks it takes the path the page always took.
 import { isNative, platform, AUTH_REDIRECT, loadDatasetNative, loadJSONNative, locateNative, interceptLinks,
@@ -43,28 +43,28 @@ import { isNative, platform, AUTH_REDIRECT, loadDatasetNative, loadJSONNative, l
          cityRowState, latestOnly, lateDownload,
          formatMB, citiesToMount, checkLocationPermissionNative, locateNativeCoarse,
          onBrowserFinished, onBackButton, SITE,
-         reviewTracker } from "./native.js?v=app114";
+         reviewTracker } from "./native.js?v=app115";
 // The selected-place marker's own drawing module (CONTRACT.md v44): pure
 // string builders, no DOM of their own — the one maplibregl.Marker that
 // shows the result is this file's, next to the popup it belongs beside.
-import { signPinKind, signPinInk, signPinSvg, SIGN_PIN_ASPECT } from "./sign-pin.js?v=app114";
+import { signPinKind, signPinInk, signPinSvg, SIGN_PIN_ASPECT } from "./sign-pin.js?v=app115";
 // The search field's own pure half (CONTRACT.md v46): what matches, what URL
 // the geocoder is asked and how its answer becomes a row. The field, the
 // dropdown and the keyboard are below, next to the map they move.
 import { matchLocal, photonUrl, photonResults, LOCAL_MIN_CHARS, PHOTON_MIN_CHARS,
-         PHOTON_DEBOUNCE_MS } from "./search.js?v=app114";
+         PHOTON_DEBOUNCE_MS, PHOTON_TIMEOUT_MS } from "./search.js?v=app115";
 // opening_hours -> open-right-now, evaluated on the place's own clock (its
 // IANA zone from the data, CONTRACT v80; the viewer's clock when the data
 // names none). Pure and deliberately
 // narrow: anything it can't parse confidently comes back "unknown" and the
 // popup shows nothing extra rather than a claim that might be wrong.
-import { isOpenNow } from "./opening-hours.js?v=app114";
+import { isOpenNow } from "./opening-hours.js?v=app115";
 // The add dialog's place list (CONTRACT.md v62): Photon's places around the
 // map centre, as rows, minus what the map already has a pin for.
 import { venueReverseUrl, venueSearchUrl, venueRows, venueDistance, venueCentreKey,
          isVenue, isSearchVenue, VENUE_MIN_ZOOM, venueAnswer, venueFromIntent,
-         venueQuestions } from "./venues.js?v=app114";
-// The bundled shell's pin (`?v=app114`), what the intro key records.
+         venueQuestions } from "./venues.js?v=app115";
+// The bundled shell's pin (`?v=app115`), what the intro key records.
 const SHELL_PIN = new URL(import.meta.url).searchParams.get("v");
 
 // ---- Language: German default, thirty-two languages, picked not cycled. A shared
@@ -2068,6 +2068,22 @@ let searchWorldState = "idle";    // idle | loading | ok | failed
 let searchPicked = null;          // {name, lat, lon} of the row last chosen, until the field changes
 let photonTimer = null;
 let photonRequest = null;         // the AbortController of the one request in flight
+const photonCache = new Map();    // url -> rows, this session only
+
+// Every Photon request goes through here, the add dialog's too. fetch() has no
+// timeout of its own, and Photon can accept a request and then say nothing: the
+// field would wait for minutes. Past the limit the request is aborted, and the
+// caller, still the current one, shows its "unavailable" line.
+async function photonJson(url, ctrl) {
+  const timer = setTimeout(() => ctrl.abort(), PHOTON_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`photon ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // wrap(): with no maxBounds a pan past the antimeridian leaves lng at 182.
 const mapCentre = () => { const c = map.getCenter().wrap(); return { lat: c.lat, lon: c.lng }; };
@@ -2129,6 +2145,18 @@ function searchGroupEl(label) {
   return li;
 }
 
+// Photon takes seconds to answer, so the space its rows will fill shows that it
+// is being asked, as the add dialog does. No words: the group's label is there.
+const SEARCH_SKELETON_ROWS = 2;
+function searchSkeletonEl() {
+  const li = document.createElement("li");
+  li.className = "search-skeleton";
+  li.setAttribute("role", "presentation");
+  li.setAttribute("aria-hidden", "true");
+  li.append(document.createElement("span"), document.createElement("span"));
+  return li;
+}
+
 function searchNoteEl(text) {
   const li = document.createElement("li");
   li.className = "search-note";
@@ -2153,16 +2181,24 @@ function renderSearch() {
       }));
     }
   }
-  if (searchWorld.length) {
-    searchList.append(searchGroupEl(t("searchWorld")));
+  const loading = searchWorldState === "loading";
+  searchList.setAttribute("aria-busy", String(loading));
+  if (searchWorld.length || loading) {
+    const group = searchGroupEl(t("searchWorld"));
+    group.classList.toggle("loading", loading);
+    searchList.append(group);
+    // While loading these are the previous keystroke's rows: still useful, and
+    // the spinner on the label says more is coming.
     for (const r of searchWorld)
       searchList.append(searchRowEl({ kind: "world", ...r }));
+    if (!searchWorld.length)
+      for (let i = 0; i < SEARCH_SKELETON_ROWS; i++) searchList.append(searchSkeletonEl());
   }
   // One line, never a toast. "Nothing found" only once the geocoder has had
   // its turn — saying it while a request is still out would flash it away
   // again a moment later on every single keystroke.
   if (searchWorldState === "failed") searchList.append(searchNoteEl(t("searchFailed")));
-  else if (!searchRows.length && searchWorldState !== "loading")
+  else if (!searchRows.length && !loading)
     searchList.append(searchNoteEl(t("searchNone")));
   // Only ever under a field that has focus. A geocoder answer landing after
   // the reader already picked a row, or a language switch re-rendering the
@@ -2262,28 +2298,40 @@ function queryPhoton(q) {
     searchWorldState = "idle";
     return;
   }
+  // Asked before in this session (a letter deleted again, a word retyped):
+  // the answer is already here, and Photon is spared a request.
+  const url = searchPhotonUrl(q), known = photonCache.get(url);
+  if (known) {
+    searchWorld = known;
+    searchWorldState = "ok";
+    return;
+  }
   searchWorldState = "loading";
-  photonTimer = setTimeout(() => sendPhoton(q), PHOTON_DEBOUNCE_MS);
+  photonTimer = setTimeout(() => sendPhoton(url), PHOTON_DEBOUNCE_MS);
 }
 
-async function sendPhoton(q) {
-  const ctrl = new AbortController();
-  photonRequest = ctrl;
+function searchPhotonUrl(q) {
   const c = map.getCenter().wrap();   // a longitude the geocoder accepts, see mapCentre
   // The map's centre, and only ever the map's centre: lastFix is not in scope
   // here, so no GPS reading is sent. Where the centre happens to be the
   // reader's own surroundings, web/search.js's rounding to one decimal is
   // what keeps that a region rather than a position.
-  const url = photonUrl(q, { lang, lat: c.lat, lon: c.lng, zoom: map.getZoom() });
+  return photonUrl(q, { lang, lat: c.lat, lon: c.lng, zoom: map.getZoom() });
+}
+
+async function sendPhoton(url) {
+  const ctrl = new AbortController();
+  photonRequest = ctrl;
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
-    if (!res.ok) throw new Error(`photon ${res.status}`);
-    const rows = photonResults(await res.json());
+    const rows = photonResults(await photonJson(url, ctrl));
+    // Only an answer with rows: a throttled Photon can send an error body with
+    // a 200, which reads as "nothing found" and must not stick.
+    if (rows.length) photonCache.set(url, rows);
     if (photonRequest !== ctrl) return;   // a later keystroke already took over
     searchWorld = rows;
     searchWorldState = "ok";
   } catch {
-    // Aborted, offline, throttled, or komoot simply down: their terms promise
+    // Aborted, too slow, offline, throttled, or komoot simply down: their terms promise
     // no availability at all. Nothing is retried and nothing is toasted.
     if (photonRequest !== ctrl) return;
     searchWorld = [];
@@ -3230,14 +3278,14 @@ async function loadVenues(url, cacheKey = null, accept = isVenue) {
   renderVenueSkeleton();
   setVenueStatus("venueLoading");
   try {
-    const res = await fetch(url, { signal: ctl.signal });
-    if (!res.ok) throw new Error(`photon ${res.status}`);
-    const json = await res.json();
-    if (ctl.signal.aborted) return;
+    const json = await photonJson(url, ctl);
+    if (venueAbort !== ctl) return;
     if (cacheKey) venueCache.set(cacheKey, json);
     showVenues(json, accept);
-  } catch (err) {
-    if (ctl.signal.aborted) return;
+  } catch {
+    // Aborted by a newer request, not by photonJson's time limit: that one
+    // aborts the same signal, and its reader is still waiting for a line.
+    if (venueAbort !== ctl) return;
     renderVenueRows([]);
     setVenueStatus("venueFailed");
   }

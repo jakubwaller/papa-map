@@ -515,6 +515,19 @@ select.lang-btn option { background: #fff; color: #1c2b26; }
   text-transform: uppercase;
   color: var(--muted);
 }
+/* While Photon answers: the add dialog's spinner and placeholder rows. */
+.search-group.loading { display: flex; align-items: center; gap: 7px; }
+.search-group.loading::before {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--ink);
+  animation: venue-spin .8s linear infinite;
+}
+.search-skeleton { padding: 9px 12px; }
+.search-skeleton span {
+  display: block; height: 11px; width: 50%; border-radius: 6px; background: #e4e9e6;
+  animation: venue-pulse 1s ease-in-out infinite alternate;
+}
+.search-skeleton span + span { height: 9px; width: 32%; margin-top: 6px; }
 .search-opt {
   display: flex;
   align-items: center;
@@ -770,7 +783,8 @@ select.lang-btn option { background: #fff; color: #1c2b26; }
 .venue-skeleton:nth-child(2n) span:first-child { width: 42%; }
 @keyframes venue-pulse { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) {
-  #add-dialog .venue-status.loading::before, .venue-skeleton span { animation: none; }
+  #add-dialog .venue-status.loading::before, .venue-skeleton span,
+  .search-group.loading::before, .search-skeleton span { animation: none; }
 }
 #venue-ask { margin-bottom: 12px; }
 #venue-ask .linkish { font-size: 12.5px; }
