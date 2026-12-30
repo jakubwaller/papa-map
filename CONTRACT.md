@@ -1,5 +1,14 @@
 # papa-map — build contract (v0)
 
+> **v121 amendment (30 Dec 2026, the search field shows that it is asking, and stops after 8 s): no data shape change.**
+> Frontend only. Photon normally takes 2.5 to 4 s and sometimes accepts a request and never answers. The dropdown
+> showed nothing meanwhile (closed, unless the map had a match of its own), and no request had a time limit, so a
+> silent Photon looked like a dead field. Now the "Orte weltweit" label appears at once with a spinner and two
+> placeholder rows, no new text in any language. Every Photon request, the add dialog's too, goes through
+> `photonJson` (`web/app.js`) and is given up after `PHOTON_TIMEOUT_MS` (8 s) with the existing "unavailable" line.
+> Answers with rows are kept per URL for the session (`photonCache`), so a word retyped costs no wait and no request.
+> Shell pin `v=app114` becomes `v=app115`.
+
 > **v120 amendment (27 Dec 2026, Postpass is the nightly source, Overpass the backup): no data shape change.**
 > `pipeline/postpass.py` asks Postpass (Geofabrik's SQL endpoint over OSM) for every table, play place, high chair
 > and toilet on the planet in two queries and assigns them to areas itself, against boundaries it keeps for 30 days

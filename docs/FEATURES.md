@@ -299,6 +299,13 @@ an error state. Offline, throttled or down, the world half contributes one quiet
 line in the dropdown and the map's own matches above it keep working. Never a
 toast — a toast would fire on every keystroke.
 
+Photon is also slow: 2.5–4 s is normal, and sometimes no answer comes at all. So
+the world group's label appears as soon as Photon is asked, with a spinner and
+two placeholder rows, and a request is given up after 8 s
+(`PHOTON_TIMEOUT_MS`) with the same quiet line. An answer with rows is kept in
+memory for the session, so deleting a letter and typing it again costs neither
+a wait nor a request.
+
 The field is an ARIA combobox over a listbox: arrow keys move the active row,
 Enter takes it (or the first row, when nothing has been arrowed to), Escape
 closes the list and a second Escape clears the field. Rows are 44 px targets,

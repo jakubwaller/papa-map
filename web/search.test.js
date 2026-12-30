@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { normalise, matchLocal, photonUrl, photonLang, photonRow, photonTarget,
          photonResults, PHOTON_ENDPOINT, PHOTON_LANGS, PHOTON_LIMIT,
-         LOCAL_MIN_CHARS, PHOTON_MIN_CHARS, LOCAL_LIMIT } from "./search.js";
+         LOCAL_MIN_CHARS, PHOTON_MIN_CHARS, LOCAL_LIMIT, PHOTON_TIMEOUT_MS } from "./search.js";
 import { LANGS, STRINGS, DEFAULT_LANG } from "./i18n.js";
 
 const table = (name, lat, lon, extra = {}) => ({ name, lat, lon, status: "accessible", ...extra });
@@ -145,6 +145,17 @@ test("photonUrl: the endpoint is one constant a proxy can replace", () => {
   const hosts = [...src.matchAll(/photon\.komoot\.io/g)];
   assert.equal(hosts.length, 1, "photon.komoot.io must appear once, in PHOTON_ENDPOINT");
   assert.equal(photonUrl("x", { endpoint: "/geocode" }).startsWith("/geocode?"), true);
+});
+
+test("every Photon request goes through photonJson, the one place with a time limit", () => {
+  // fetch() waits for minutes on a server that took the request and says
+  // nothing, and the field then looked dead (Dec 2026).
+  assert.ok(PHOTON_TIMEOUT_MS >= 5000 && PHOTON_TIMEOUT_MS <= 10000);
+  const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  const helper = /async function photonJson\([\s\S]*?\n\}/.exec(app)?.[0] ?? "";
+  assert.match(helper, /setTimeout\(\(\) => ctrl\.abort\(\), PHOTON_TIMEOUT_MS\)/);
+  assert.equal([...app.matchAll(/`photon \$\{res\.status\}`/g)].length, 1);
+  assert.equal([...app.matchAll(/await photonJson\(/g)].length, 2, "the search field and the add dialog");
 });
 
 // The live shape, copied from photon.komoot.io on 21 Sep 2026
