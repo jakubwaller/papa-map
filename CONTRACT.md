@@ -1,9 +1,10 @@
 # papa-map — build contract (v0)
 
-> **v124 amendment (2 Jan 2027, `/geocode` puts the best-ranked result first): no data shape change.**
-> `pipeline/geocode.py` sorts Geoapify's results by `rank.confidence`, then `rank.importance`, both descending, ties in
-> Geoapify's order and a missing rank as 0, because Geoapify can list a village above the city of that name. Server
-> only, so no shell pin bump.
+> **v124 amendment (2 Jan 2027, `/geocode` puts the place meant first): no data shape change.**
+> `pipeline/geocode.py` sorts Geoapify's results, ties in Geoapify's order, by: `name` equal to the typed text (case,
+> accents and surrounding spaces ignored), `rank.confidence`, then `rank.importance` to one decimal, a city with the
+> placeholder 0.20001 counting as 1. Geoapify can list a village above the city of that name. A missing or broken field
+> counts as nothing, no result is dropped. Server only, so no shell pin bump.
 
 > **v123 amendment (2 Jan 2027, the search field asks Geoapify first through our own server, Photon as backup): no data shape change.**
 > New `GET /geocode?text&lang&lat&lon` (`pipeline/geocode.py`, compose service `geocode`, one proxied path), answering
