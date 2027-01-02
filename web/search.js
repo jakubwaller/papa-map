@@ -81,7 +81,7 @@ export const GEOCODE_PATH = "geocode";
 // Geoapify normally answers in 0.3-0.9 s.
 export const GEOAPIFY_TIMEOUT_MS = 2500;
 export const GEOAPIFY_REST_MS = 5 * 60 * 1000;
-// After a 429 or a 503: the quota is used up, or there is no key.
+// After a 503: the day's quota is used up, or there is no key.
 export const GEOAPIFY_QUOTA_REST_MS = 30 * 60 * 1000;
 
 // `geoapify` and `photon` do the asking. A failed or slow `geoapify` hands this
@@ -99,7 +99,7 @@ export async function geoapifyFirst(geoapify, photon, signal, state,
     } catch (err) {
       if (signal.aborted) throw err;
       state.restUntil = now()
-        + (err?.status === 429 || err?.status === 503 ? GEOAPIFY_QUOTA_REST_MS : GEOAPIFY_REST_MS);
+        + (err?.status === 503 ? GEOAPIFY_QUOTA_REST_MS : GEOAPIFY_REST_MS);
     } finally {
       clearTimeout(timer);
       signal.removeEventListener("abort", stop);

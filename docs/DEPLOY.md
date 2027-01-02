@@ -86,8 +86,14 @@ cat geocode-data/count.json                # the count went up by one
 ```
 
 Later changes under `pipeline/geocode.py` need `docker compose up -d --build geocode`; a new key needs
-`docker compose up -d geocode`. A garbage `count.json` refuses every request until it is deleted and the
-service restarted, which starts the day from zero.
+`docker compose up -d geocode`. A garbage `count.json` refuses every request. Replace it
+with a used-up day (no restart, the file is read on every request; search is on Photon until the next UTC day):
+
+```bash
+printf '{"day":"%s","count":2500}\n' "$(date -u +%F)" > geocode-data/count.json
+```
+
+Never delete the file on a day with requests: the count would restart at zero, past the free 3,000.
 
 ## Weekly city basemaps (store app)
 

@@ -90,7 +90,7 @@ class Budget:
                 if day != today:
                     count = 0
                 if count >= self.limit:
-                    return 429
+                    return 503   # used up: the field stays away longer than for a burst
                 self._write(today, count + 1)
             except (OSError, ValueError, KeyError, TypeError) as e:
                 _log(f"count file unusable, refusing: {type(e).__name__}")
@@ -110,7 +110,9 @@ def parse(query: str) -> dict | None:
     except (KeyError, ValueError):
         return None
     text, lang = p.get("text", "").strip(), p.get("lang")
-    if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 3 <= len(text) <= 200):
+    # UTF-16 units, as the field counts them: an emoji is two.
+    units = len(text.encode("utf-16-le")) // 2
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 3 <= units <= 200):
         return None
     if lang is not None and not re.fullmatch("[a-z]{2}", lang):
         return None

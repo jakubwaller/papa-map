@@ -277,7 +277,7 @@ the terms, so the proxy stops at 2,500 per UTC day (counted before each call, in
 
 On a network error, a non-2xx status, an unreadable body or no answer within
 2.5 s the same query goes to Photon, and that page load stays on Photon for five
-minutes, or 30 after a 429 or 503 (`geoapifyFirst`, `web/search.js`). An empty
+minutes, or 30 after a 503 (the day's quota or no key; `geoapifyFirst`, `web/search.js`). An empty
 answer is an answer, and a request aborted because the reader typed on is not a
 failure. A Geoapify answer is turned into Photon's feature shape
 (`geoapifyFeatures`), so one function makes the rows. The footer shows "Powered

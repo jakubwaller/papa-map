@@ -2,9 +2,9 @@
 
 > **v123 amendment (2 Jan 2027, the search field asks Geoapify first through our own server, Photon as backup): no data shape change.**
 > New `GET /geocode?text&lang&lat&lon` (`pipeline/geocode.py`, compose service `geocode`, one proxied path), answering
-> Geoapify's `{results}` only: 400 bad input, 429 over 2,500 a UTC day or 4 a second, 503 no key or unusable count
+> Geoapify's `{results}` only: 400 bad input, 429 over 4 a second, 503 over 2,500 a UTC day, no key or unusable count
 > file, 502/504 upstream. The field asks it first and Photon when it fails (any non-2xx, network, unreadable, 2.5 s),
-> then Photon alone for 5 minutes, 30 after 429/503 (`geoapifyFirst`). `geoapifyFeatures` turns an answer into Photon's
+> then Photon alone for 5 minutes, 30 after 503 (`geoapifyFirst`). `geoapifyFeatures` turns an answer into Photon's
 > shape. The add dialog stays on Photon. The footer shows "Powered by Geoapify"; the service worker never stores
 > `/geocode`. Shell pin `v=app116` becomes `v=app117`.
 

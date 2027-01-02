@@ -421,7 +421,7 @@ test("a used-up quota or a missing key rests Geoapify for half an hour", async (
     const state = { restUntil: 0 };
     assert.equal(await ask(async () => { throw Object.assign(new Error("x"), { status }); }, state), "photon");
     assert.equal(state.restUntil,
-      1000 + (status === 429 || status === 503 ? GEOAPIFY_QUOTA_REST_MS : GEOAPIFY_REST_MS), String(status));
+      1000 + (status === 503 ? GEOAPIFY_QUOTA_REST_MS : GEOAPIFY_REST_MS), String(status));
   }
 });
 

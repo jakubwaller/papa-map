@@ -98,6 +98,14 @@ def test_passes_text_rounded_centre_and_language_and_nothing_else(tmp_path, capf
     assert "Rathaus" not in out and "203.0.113.7" not in out and KEY not in out
 
 
+def test_length_is_counted_in_utf16_units_like_the_field():
+    ok = lambda text: geocode.parse(urllib.parse.urlencode({"text": text, "lat": 1, "lon": 2}))
+    assert ok("\U0001F476" * 2)          # two emoji: 4 units, 2 code points
+    assert ok("\U0001F476" * 100)        # 200 units
+    assert ok("\U0001F476" * 101) is None
+    assert ok("x" * 199 + "\U0001F476") is None
+
+
 def test_language_is_optional():
     assert "lang" not in geocode.parse("text=abc&lat=1&lon=2")
 
@@ -128,9 +136,9 @@ def test_stops_at_exactly_the_daily_limit_and_survives_a_restart(tmp_path):
     budget = make()
     assert geocode.DAILY_LIMIT == 2500
     (tmp_path / "count.json").write_text(json.dumps({"day": day[0], "count": 2498}))
-    assert [budget.take(), budget.take(), budget.take()] == [None, None, 429]
+    assert [budget.take(), budget.take(), budget.take()] == [None, None, 503]
     assert count(tmp_path) == 2500
-    assert make().take() == 429        # a restarted process reads the same file
+    assert make().take() == 503        # a restarted process reads the same file
     day[0] = "2027-01-03"              # a new UTC day starts over
     assert make().take() is None
     assert count(tmp_path) == 1
@@ -179,7 +187,7 @@ def test_parallel_requests_at_the_last_slot(tmp_path):
             t.join()
     finally:
         geocode.json.loads = slow_read
-    assert got.count(None) == 1 and got.count(429) == 7
+    assert got.count(None) == 1 and got.count(503) == 7
 
 
 def test_at_most_four_a_second(tmp_path):
