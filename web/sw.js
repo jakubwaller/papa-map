@@ -30,21 +30,21 @@ const SHELL = [
   "index-en.html",
   "vendor/maplibre-gl.css",
   "vendor/maplibre-gl.js",
-  "style.css?v=app116",
-  "app.js?v=app116",
-  "datasource.js?v=app116",
-  "i18n.js?v=app116",
-  "osm.js?v=app116",
-  "me.js?v=app116",
-  "native.js?v=app116",
-  "sign-pin.js?v=app116",
-  "opening-hours.js?v=app116",
-  "search.js?v=app116",
-  "venues.js?v=app116",
+  "style.css?v=app117",
+  "app.js?v=app117",
+  "datasource.js?v=app117",
+  "i18n.js?v=app117",
+  "osm.js?v=app117",
+  "me.js?v=app117",
+  "native.js?v=app117",
+  "sign-pin.js?v=app117",
+  "opening-hours.js?v=app117",
+  "search.js?v=app117",
+  "venues.js?v=app117",
   // index.html loads this one from the head, blocking. Left out of the
   // precache, a shell served from this cache would sit on a network request
   // for it before painting anything — offline, until that request fails.
-  "in-app.js?v=app116",
+  "in-app.js?v=app117",
 ];
 
 // One cache per shell pin (the ?v= above). A deploy that bumps the pin
@@ -59,8 +59,9 @@ const CACHE = `papamap-${SHELL_PIN}`;
 const FRESH_HTML = new Set(["./", "index.html", "index-en.html"]);
 
 // The status pages exist to tell you what is true right now. A stale one is
-// worse than none, so they are never stored.
-const NEVER_CACHE = /(^|\/)(ops\.html|private\/)/;
+// worse than none, so they are never stored. Nor is the search proxy's answer,
+// whose address holds what the reader typed.
+const NEVER_CACHE = /(^|\/)(ops\.html|private\/|geocode$)/;
 
 // The dataset is network-first. The nightly build is the only path from OSM
 // into the map and the edit confirmation promises "the map updates tonight",

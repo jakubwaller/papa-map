@@ -142,7 +142,7 @@ page raised no error. A green run also writes `sim-test/out/PASS-<platform>` wit
 ids of `app/` and `web/` it tested and `clean` or `dirty` (uncommitted edits in either), so a
 release gate can tell whether the build it ships is the build that passed. One run per
 machine: the simulator, the emulator and the installed app are shared by every checkout, so a
-second run refuses to start (lock directory `/tmp/papamap-sim-test.lock`). Nothing reaches OpenStreetMap: the mock answers for OSM, Photon and the
+second run refuses to start (lock directory `/tmp/papamap-sim-test.lock`). Nothing reaches OpenStreetMap: the mock answers for OSM, Geoapify, Photon and the
 delta file with a fake login, and picks its two test pins from the dataset at run time. On exit
 the script rebuilds `www/` and syncs again, so the native projects never keep the mock, and shuts
 down the phone if it booted it; CI never

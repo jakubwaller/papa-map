@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { normalise, matchLocal, photonUrl, photonLang, photonRow, photonTarget,
          photonResults, PHOTON_ENDPOINT, PHOTON_LANGS, PHOTON_LIMIT,
          LOCAL_MIN_CHARS, PHOTON_MIN_CHARS, LOCAL_LIMIT, PHOTON_TIMEOUT_MS,
-         retryOnce } from "./search.js";
+         retryOnce, geocodeUrl, geoapifyFeatures, geoapifyFirst, GEOCODE_PATH,
+         GEOAPIFY_TIMEOUT_MS, GEOAPIFY_REST_MS, GEOAPIFY_QUOTA_REST_MS } from "./search.js";
 import { LANGS, STRINGS, DEFAULT_LANG } from "./i18n.js";
 
 const table = (name, lat, lon, extra = {}) => ({ name, lat, lon, status: "accessible", ...extra });
@@ -318,4 +319,122 @@ test("an abort ends the retry wait at once", async () => {
   setTimeout(() => ctrl.abort(), 10);
   await retryOnce(async () => { throw new Error("photon 503"); }, ctrl.signal, 2000).catch(() => {});
   assert.ok(Date.now() - started < 1000);
+});
+
+// ---- Geoapify ----
+
+test("geocodeUrl: our own path, the centre rounded like Photon's, the site language", () => {
+  const url = geocodeUrl("Rathaus & Co", { lang: "no", lat: 53.5511, lon: 9.9937 });
+  assert.equal(url, "geocode?text=Rathaus+%26+Co&lang=no&lat=53.6&lon=10.0");
+  assert.equal(GEOCODE_PATH, "geocode");
+  // The proxy takes two letters, and every language of the site is such a code.
+  for (const l of LANGS) assert.match(l, /^[a-z]{2}$/);
+  const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  // The store app has its own origin, so it asks the site.
+  assert.match(app, /resolveDataUrl\(geocodeUrl\(q, \{ lang, lat: c\.lat, lon: c\.lng \}\), isNative\(\), SITE\)/);
+  // The browser never talks to Geoapify, and holds no key.
+  const src = app + readFileSync(new URL("./search.js", import.meta.url), "utf8");
+  assert.equal(/api\.geoapify\.com|apiKey/.test(src), false);
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(html, /id="search-input" maxlength="200"/);   // the proxy refuses longer
+});
+
+const answer = (...results) => photonResults(geoapifyFeatures({ results }));
+
+test("a Geoapify city fits its bbox, a house without one zooms by level", () => {
+  const [city, house] = answer(
+    { place_id: "a", result_type: "city", name: "Musterstadt", city: "Musterstadt", state: "Musterland",
+      country: "Deutschland", lon: 10, lat: 53.5, bbox: { lon1: 9.8, lat1: 53.4, lon2: 10.2, lat2: 53.6 } },
+    { place_id: "b", result_type: "building", street: "Musterweg", housenumber: "7", city: "Musterstadt",
+      country: "Deutschland", lon: 10.01, lat: 53.51 });
+  assert.equal(city.name, "Musterstadt");
+  assert.equal(city.context, "Musterland, Deutschland");
+  assert.deepEqual(city.target.center, [10, 53.5]);
+  const [[w, s], [e, n]] = city.target.bounds;
+  assert.ok(w < 10 && e > 10 && s < 53.5 && n > 53.5);
+  assert.equal(house.name, "Musterweg 7");
+  assert.equal(house.context, "Musterstadt, Deutschland");
+  assert.deepEqual(house.target, { center: [10.01, 53.51], zoom: 17 });
+  // lon1/lat1 is south-west, Photon's extent is [west, north, east, south].
+  const { extent } = geoapifyFeatures({ results: [{ bbox: { lon1: 1, lat1: 2, lon2: 3, lat2: 4 } }] })
+    .features[0].properties;
+  assert.deepEqual(extent, [1, 4, 3, 2]);
+});
+
+test("a Geoapify answer with missing fields, duplicates or junk", () => {
+  const district = { place_id: "d", result_type: "suburb", suburb: "Nordviertel", city: "Musterstadt", lon: 1, lat: 2 };
+  const rows = answer(district, district,
+    { place_id: "e", result_type: "city", city: "Ohne Punkt" },      // nowhere to go
+    { place_id: "f", result_type: "unknown", lon: 1, lat: 2 },        // nothing to call it
+    null, "x",
+    { lon: 3, lat: 4, name: "Nur Name" });
+  assert.deepEqual(rows.map((r) => r.name), ["Nordviertel", "Nur Name"]);
+  assert.deepEqual(rows[0].target, { center: [1, 2], zoom: 14 });
+  assert.deepEqual(answer(), []);
+  for (const junk of [null, "<html>", {}, { results: "no" }, { statusCode: 401 }])
+    assert.throws(() => geoapifyFeatures(junk), /unreadable/);
+});
+
+// A fetch that never answers, ended only by its signal.
+const silent = (signal) => new Promise((_, reject) =>
+  signal.addEventListener("abort", () => reject(new Error("aborted"))));
+const backup = async () => "photon";
+const ask = (geoapify, state = { restUntil: 0 }, signal = new AbortController().signal, opts = {}) =>
+  geoapifyFirst(geoapify, backup, signal, state, { timeoutMs: 20, now: () => 1000, ...opts });
+
+test("Geoapify first: success, empty answer, error, silence", async () => {
+  const state = { restUntil: 0 };
+  assert.equal(await ask(async () => "geo", state), "geo");
+  assert.deepEqual(await ask(async () => [], state), []);   // an answer, no fallback
+  assert.equal(state.restUntil, 0);
+  for (const failing of [async () => { throw new Error("geoapify 429"); }, silent]) {
+    const s = { restUntil: 0 };
+    assert.equal(await ask(failing, s), "photon");
+    assert.equal(s.restUntil, 1000 + GEOAPIFY_REST_MS);
+  }
+  assert.equal(GEOAPIFY_TIMEOUT_MS, 2500);
+  assert.equal(GEOAPIFY_REST_MS, 5 * 60 * 1000);
+});
+
+test("typing on is not a failure, and asks Photon nothing", async () => {
+  const ctrl = new AbortController(), state = { restUntil: 0 };
+  let asked = 0;
+  setTimeout(() => ctrl.abort(), 5);
+  await assert.rejects(geoapifyFirst(silent, async () => asked++, ctrl.signal, state, { timeoutMs: 1000 }));
+  assert.deepEqual([asked, state.restUntil], [0, 0]);
+});
+
+test("after a failure Photon alone, then Geoapify again", async () => {
+  const state = { restUntil: 0 };
+  let calls = 0, clock = 0;
+  const flaky = async () => { if (!calls++) throw new Error("down"); return "geo"; };
+  const at = (t) => { clock = t; return ask(flaky, state, undefined, { now: () => clock }); };
+  assert.equal(await at(0), "photon");
+  assert.equal(await at(GEOAPIFY_REST_MS - 1), "photon");
+  assert.equal(calls, 1);
+  assert.equal(await at(GEOAPIFY_REST_MS), "geo");
+});
+
+test("a used-up quota or a missing key rests Geoapify for half an hour", async () => {
+  assert.equal(GEOAPIFY_QUOTA_REST_MS, 30 * 60 * 1000);
+  for (const status of [429, 503, 502, 404]) {
+    const state = { restUntil: 0 };
+    assert.equal(await ask(async () => { throw Object.assign(new Error("x"), { status }); }, state), "photon");
+    assert.equal(state.restUntil,
+      1000 + (status === 429 || status === 503 ? GEOAPIFY_QUOTA_REST_MS : GEOAPIFY_REST_MS), String(status));
+  }
+});
+
+test("Geoapify's credit is in both pages", () => {
+  for (const f of ["./index.html", "./index-en.html"])
+    assert.match(readFileSync(new URL(f, import.meta.url), "utf8"),
+      / · Powered by <a href="https:\/\/www\.geoapify\.com\/">Geoapify<\/a>/);
+});
+
+test("both privacy pages name both geocoders", () => {
+  for (const f of ["./datenschutz.html", "./datenschutz-en.html"]) {
+    const html = readFileSync(new URL(f, import.meta.url), "utf8");
+    for (const what of ["KEPTAGO LTD", "https://www.geoapify.com/privacy-policy/", "Geoapify", "komoot GmbH"])
+      assert.ok(html.includes(what), `${f}: ${what}`);
+  }
 });

@@ -60,29 +60,41 @@
      compares what you type against the names of the changing tables and places that have already
      been loaded anyway. That comparison runs exclusively on your device; it sends nothing to this
      server and nothing to any third party.</p>
-  <p>From the third character on, the site additionally asks the Photon place-search service for
-     places and addresses worldwide. It is operated by komoot GmbH, Kienberger Allee 4, 12529
-     Schönefeld, Germany (<a href="https://www.komoot.com/privacy">komoot's privacy policy</a>).
-     What is transmitted: the text you typed; the language of the interface, but only for German,
-     English and French — for every other language no language is sent at all; the centre of the
-     map section currently on screen, rounded to one decimal place, that is to about 10 km; the
-     map's zoom level; and, as with every request on the internet, your IP address. The section
-     and the zoom level are there so the service puts results near what you are currently looking
-     at first.</p>
-  <p>This happens only while you are typing in that field, and only from the third character on;
-     your input is briefly collected so that not every keystroke triggers a request of its own.
-     <strong>The position from the locate function is never sent</strong>; what is sent is only the
-     rounded centre of the map. If the map is showing your surroundings, for instance because you
-     used the locate button or the map opened at your location, that centre is near you: the
-     service then learns your area to about 10 km, not your location.
-     Legal basis: Art. 6(1)(f) GDPR. If you do not want anything
-     transmitted, simply do not use the field: the map is fully usable without the search, and
-     your device finds the matches among the map's own changing tables and places by itself
-     anyway.</p>
+  <p>From the third character on, the site additionally asks for places and addresses worldwide.
+     The request first goes to this website's own server (by way of Cloudflare, see above), which
+     passes it on to the Geoapify place-search service. What is passed on: the text you typed, the
+     language of the interface and the centre of the map section currently on screen, rounded to
+     one decimal place, that is to about 10 km. <strong>Your IP address is not passed on to
+     Geoapify</strong>, nor is anything else about your browser. Our server neither stores nor logs
+     the text or the centre; it only counts how many requests it passes on each day.</p>
+  <p>Geoapify is operated by KEPTAGO LTD, N. Nikolaidi &amp; T. Kolokotroni, ONISIFOROU CENTER,
+     2nd Floor, 8011 Paphos, Cyprus
+     (<a href="https://www.geoapify.com/privacy-policy/">Geoapify's privacy policy</a>). According
+     to that policy the service is hosted in EU data centres, and the data of successful requests
+     is generally held for no longer than 24 hours.</p>
+  <p>Your browser asks the Photon place-search service itself, and only when the first route
+     fails: when it cannot be reached, returns an error or an unreadable answer, has not answered
+     after 2.5 seconds, or the day's quota is used up. The same input then goes to Photon, and for
+     a while (five minutes, or 30 when the quota is used up) the site asks only Photon. Photon is
+     operated by komoot GmbH, Kienberger Allee 4, 12529 Schönefeld, Germany
+     (<a href="https://www.komoot.com/privacy">komoot's privacy policy</a>). What is transmitted:
+     the text you typed; the language of the interface, but only for German, English and French;
+     the same rounded centre; the map's zoom level; and, as with every request on the internet,
+     your IP address.</p>
+  <p>The centre and the zoom level are there so that results near what you are currently looking
+     at come first. All of this happens only while you are typing in that field, and only from the
+     third character on; your input is briefly collected so that not every keystroke triggers a
+     request of its own. <strong>The position from the locate function is never sent</strong>; what
+     is sent is only the rounded centre of the map. If the map is showing your surroundings, for
+     instance because you used the locate button or the map opened at your location, that centre is
+     near you: the search service then learns your area to about 10 km, not your location. Legal
+     basis: Art. 6(1)(f) GDPR. If you do not want anything transmitted, simply do not use the
+     field: the map is fully usable without the search, and your device finds the matches among the
+     map's own changing tables and places by itself anyway.</p>
   <h2>Add a place (list of places)</h2>
   <p>When you open “Add a place”, the site lists cafés, shops and similar places around the
-     centre of the map for which OpenStreetMap records no changing table yet. The list comes from
-     the same Photon place-search service of komoot GmbH as the search above. What is
+     centre of the map for which OpenStreetMap records no changing table yet. The list always comes from
+     komoot GmbH's Photon place-search service (see above), not from Geoapify. What is
      transmitted: the centre of the map section currently on screen, <strong>rounded to three
      decimal places, that is to about 100 m</strong> — as precise as a list of the places in your
      street needs; the language of the interface, but only for German, English and French; the
@@ -177,10 +189,11 @@
   <p>PapaMap is also available as an app: for iPhone and iPad through the App Store and through
      TestFlight, for Android through Google Play. The app is the same map in a native shell. The same principle applies: no account with us, no
      analytics, tracking or advertising components, no crash-reporting system of our own, no push
-     notifications. The app itself talks to three servers — papamap.de for the changing-table data
-     and the offline cities, openstreetmap.org for map tiles and for your answers, and, only while
-     you are typing in the search field or open “Add a place”, photon.komoot.io for the worldwide
-     place search and the list of places. On Android
+     notifications. The app itself talks to papamap.de for the changing-table data
+     and the offline cities, to openstreetmap.org for map tiles and for your answers, and, only
+     while you are typing in the search field or open “Add a place”, to the place-search services:
+     papamap.de (passed on to Geoapify), with photon.komoot.io as the backup, for the worldwide
+     place search, and photon.komoot.io for the list of places. On Android
      the map runs in the system's WebView; its built-in protection against dangerous websites
      (Google Safe Browsing) checks the addresses the app loads against lists from Google and may
      connect to Google for that. On top of that
@@ -238,8 +251,8 @@
   <h2>App: search</h2>
   <p>The search field works in the app as it does on the website (see “Search (place or address)”
      above): the app finds matches among the map's own changing tables and places on the device,
-     sending nothing; from the third character on it additionally asks komoot GmbH's Photon for
-     places and addresses worldwide, with the same details and the same legal basis as described
+     sending nothing; from the third character on it additionally asks Geoapify by way of
+     papamap.de, or komoot GmbH's Photon when that fails, for places and addresses worldwide, with the same details and the same legal basis as described
      above. With no network the search among the changing-table data keeps working; the worldwide
      search then only reports that it cannot be reached. Here too the position from the locate
      function is never sent, only the rounded centre of the map; if the map shows your
@@ -354,6 +367,6 @@
      <a href="mailto:papamap@jakubwaller.eu">papamap@jakubwaller.eu</a>.</p>
   <p>You also have the right to lodge a complaint with a data protection supervisory authority
      (Art. 77 GDPR), for example the one where you live.</p>
-  <p style="margin-top:30px">Last updated: 23 December 2026</p>
+  <p style="margin-top:30px">Last updated: 2 January 2027</p>
   <p><a href="./?lang=en">← Back to the map</a></p>
 </body></html>

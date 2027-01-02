@@ -30,6 +30,9 @@ ops-state.json
 /ops-data/
 ops.log
 ops.env
+# The search proxy's key and its daily count (docker-compose.yml, geocode).
+geocode.env
+/geocode-data/
 # The private ops page's auth snippet (password hash) — server-only.
 deploy/private/*.caddy
 
