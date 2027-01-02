@@ -98,6 +98,93 @@ def test_passes_text_rounded_centre_and_language_and_nothing_else(tmp_path, capf
     assert "Rathaus" not in out and "203.0.113.7" not in out and KEY not in out
 
 
+# Reduced from real answers: (name, result_type, confidence, importance, formatted), in Geoapify's order.
+REAL = {
+    "Wien": [
+        ("Wien", "city", 1, 0.20000999999999997, "Wien, Österreich"),
+        ("Wiener Neustadt", "city", 1, 0.6015857476396522, "Wiener Neustadt, Niederösterreich, Österreich"),
+        ("Bezirk Wiener Neustadt", "county", 1, 0.4814312788337345, "Bezirk Wiener Neustadt, Österreich"),
+        ("Vientiane", "city", 0, 0.20000999999999997, "Vientiane, Präfektur Vientiane, Laos"),
+    ],
+    "London": [
+        ("Groß-London", "city", 1, 0.8920997258748663, "Groß-London, ENG, Vereinigtes Königreich"),
+        ("City of London", "city", 1, 0.6623892775866359, "City of London, ENG, Vereinigtes Königreich"),
+        ("London", "city", 1, 0.20000999999999997, "London, ENG, Vereinigtes Königreich"),
+        ("Groß-London", "county", 1, 0.6801224146866163, "Groß-London, England, Vereinigtes Königreich"),
+        ("London", "city", 1, 0.6114082963930206, "London, ON, Kanada"),
+    ],
+    "Lissabon": [
+        ("Lissabon", "city", 1, 0.10672134203097579, "Lissabon, Kungsberg, Schweden"),
+        ("Lissaro", "city", 0.675, 0.45797629568530157, "Lissaro, Mestrino, VEN, Italien"),
+        ("Lissabon", "city", 1, 0.7635036148306796, "Lissabon, Portugal"),
+    ],
+    "Rom": [
+        ("Veldhoven", "city", 0, 0.5069117659820378, "Veldhoven, NB, Niederlande"),
+        ("Rom", "city", 1, 0.8563247902186547, "Rom, LAZ, Italien"),
+        ("Roma Capitale", "county", 1, 0.5686129565623993, "Roma Capitale, Italien"),
+    ],
+    "New York": [
+        ("New York", "city", 1, 0.22489365626900393, "New York, LN4 4YD, United Kingdom"),
+        ("New Earswick", "city", 0, 0.4736755564168844, "New Earswick, York, ENG, United Kingdom"),
+        ("New York", "city", 1, 0.8817923363604117, "New York, NY, United States of America"),
+    ],
+    "Milano/de": [
+        ("Mailand", "city", 1, None, "Mailand, Italien"),
+        ("Milano", "city", 1, None, "Milano, 24030 Berbenno BG, Italien"),
+        ("Mailand", "county", 0, 0.5591950659226008, "Mailand, Lombardei, Italien"),
+    ],
+    "Lisboa/en": [
+        ("Lisbon", "city", 0.75, 0.7635036148306796, "Lisbon, Portugal"),
+        ("Liscia", "city", 0, 0.528013030029361, "Liscia, ABR, Italy"),
+        ("Lisboa", "city", 1, 0.1333846471351186, "Lisboa, Cabeceiras do Piauí, PI, Brazil"),
+    ],
+}
+
+
+@pytest.mark.parametrize("key, first", [
+    ("Wien", "Wien, Österreich"),
+    ("London", "London, ENG, Vereinigtes Königreich"),
+    ("Lissabon", "Lissabon, Portugal"),
+    ("Rom", "Rom, LAZ, Italien"),
+    ("New York", "New York, NY, United States of America"),
+    ("Milano/de", "Mailand, Italien"),
+    ("Lisboa/en", "Lisbon, Portugal"),
+])
+def test_the_place_meant_comes_first(tmp_path, key, first):
+    results = [{"name": n, "result_type": t, "rank": {"confidence": c, "importance": i}, "formatted": f}
+               for n, t, c, i, f in REAL[key]]
+    with proxy(tmp_path, body={"results": results}) as (base, _):
+        body = get(base, {**GOOD, "text": key.split("/")[0]})[2]
+    got = [r["formatted"] for r in json.loads(body)["results"]]
+    assert got[0] == first and sorted(got) == sorted(r["formatted"] for r in results)
+
+
+def place(name, confidence=1, importance=0.5, result_type="city"):
+    return {"name": name, "result_type": result_type,
+            "rank": {"confidence": confidence, "importance": importance}}
+
+
+@pytest.mark.parametrize("results, expected", [
+    # Ties keep Geoapify's order, and the sum counts to one decimal only.
+    ([place("a", importance=0.51), place("b", importance=0.54), place("c", importance=0.46)],
+     ["a", "b", "c"]),
+    # The placeholder counts as 1 for a city only.
+    ([place("street", importance=0.20001, result_type="street"), place("known", importance=0.9),
+      place("capital", importance=0.20000999999999997)], ["capital", "known", "street"]),
+    # Missing or broken fields count as 0.
+    ([{"name": "none"}, {"name": "null", "rank": None, "result_type": None}, {"name": "text", "rank": "high"},
+      place("strings", "1", "1"), place("bool", True, True), place("nan", float("nan"), float("nan")),
+      place("inf", float("inf"), float("-inf")), place("huge", 10**400, 10**400), place("range", 2, -1),
+      "junk", None, 7, place("good", 0.1, 0.1)],
+     ["good", "none", "null", "text", "strings", "bool", "nan", "inf", "huge", "range", "junk", None, 7]),
+])
+def test_ranking_rules_and_none_dropped(tmp_path, results, expected):
+    with proxy(tmp_path, body={"results": results}) as (base, _):
+        status, _, body = get(base)
+    assert status == 200
+    assert [r["name"] if isinstance(r, dict) else r for r in json.loads(body)["results"]] == expected
+
+
 def test_length_is_counted_in_utf16_units_like_the_field():
     ok = lambda text: geocode.parse(urllib.parse.urlencode({"text": text, "lat": 1, "lon": 2}))
     assert ok("\U0001F476" * 2)          # two emoji: 4 units, 2 code points
