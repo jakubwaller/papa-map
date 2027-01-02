@@ -298,7 +298,7 @@ test("matchLocal: the cached folded name follows a rename, so results never go s
 });
 
 test("a failed Photon request is tried once more, an aborted one is not", async () => {
-  const run = async (failures, signal = { aborted: false }) => {
+  const run = async (failures, signal = new AbortController().signal) => {
     let calls = 0;
     const out = await retryOnce(async () => {
       if (++calls <= failures) throw new Error("photon 503");
@@ -309,5 +309,13 @@ test("a failed Photon request is tried once more, an aborted one is not", async 
   assert.deepEqual(await run(0), ["rows", 1]);
   assert.deepEqual(await run(1), ["rows", 2]);
   assert.deepEqual(await run(2), ["failed", 2]);
-  assert.deepEqual(await run(1, { aborted: true }), ["failed", 1]);
+  assert.deepEqual(await run(1, AbortSignal.abort()), ["failed", 1]);
+});
+
+// The 8 s limit aborts: the wait before the second try must not outlast it.
+test("an abort ends the retry wait at once", async () => {
+  const ctrl = new AbortController(), started = Date.now();
+  setTimeout(() => ctrl.abort(), 10);
+  await retryOnce(async () => { throw new Error("photon 503"); }, ctrl.signal, 2000).catch(() => {});
+  assert.ok(Date.now() - started < 1000);
 });

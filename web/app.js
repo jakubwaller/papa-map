@@ -2066,6 +2066,7 @@ let searchLocal = [];             // matchLocal hits
 let searchWorld = [];             // photonResults rows
 let searchWorldState = "idle";    // idle | loading | ok | failed
 let searchPicked = null;          // {name, lat, lon} of the row last chosen, until the field changes
+let searchFlew = false;           // a row was chosen at some point: boot's fitHome must not undo it
 let photonTimer = null;
 let photonRequest = null;         // the AbortController of the one request in flight
 const photonCache = new Map();    // url -> rows, this session only
@@ -2267,6 +2268,7 @@ function searchFitPadding() {
 
 function pickSearchRow(row) {
   closeSearch();
+  searchFlew = true;
   if (row.kind === "world") {
     const b = row.target.bounds, [lon, lat] = row.target.center
       ?? [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
@@ -4074,7 +4076,8 @@ function applyDataset(fc, places, stats, areas) {
   renderMergedDataset();
   // Typed before the data was here: the map's own places are matched now, not
   // at the next keystroke.
-  if (searchInput.value.trim() && document.activeElement === searchInput) {
+  // Focused or not: a reader who tapped away finds the rows on coming back.
+  if (searchInput.value.trim()) {
     searchLocal = matchLocal(allFeatures, allPlaces, searchInput.value.trim(), mapCentre());
     renderSearch();
   }
@@ -4333,7 +4336,8 @@ async function boot() {
   // returns — applyDataset itself never calls this, so a later background
   // refresh (watchRefresh, below) never pulls the view out from under a
   // reader who has since panned somewhere else. A saved view is already exact.
-  if (!SAVED_VIEW) fitHome();
+  // Nor over a search result picked while the data was still loading.
+  if (!SAVED_VIEW && !searchFlew) fitHome();
   map.on("moveend", () => {
     const c = map.getCenter().wrap();
     // A view the map centred on the reader (locate, the open-at-location fix,

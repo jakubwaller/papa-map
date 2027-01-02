@@ -3,8 +3,9 @@
 > **v122 amendment (2 Jan 2027, search while the map is still loading, and one retry for Photon): no data shape change.**
 > Frontend only. Until the dataset had arrived the website's search field sat under the header (`boot` now calls
 > `positionZoomCtrl` before it waits), a query typed then got no map places until the next keystroke (`applyDataset`
-> now matches it), and two letters read "nothing found" (now the existing "data loading" line). Photon throttles
-> bursts with a 503, and one left "unavailable" standing: `photonJson` now tries a failed request once more after
+> now matches it, focused or not), a result picked then was undone by `fitHome` once the data landed (`searchFlew` now
+> skips it), and two letters read "nothing found" (now the existing "data loading" line). Photon throttles bursts with
+> a 503, and one left "unavailable" standing: `photonJson` now tries a failed request once more after
 > `PHOTON_RETRY_MS` (1.5 s), inside the same 8 s. Shell pin `v=app115` becomes `v=app116`.
 
 > **v121 amendment (30 Dec 2026, the search field shows that it is asking, and stops after 8 s): no data shape change.**

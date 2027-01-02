@@ -63,7 +63,10 @@ export async function retryOnce(attempt, signal, ms = PHOTON_RETRY_MS) {
     return await attempt();
   } catch (err) {
     if (signal.aborted) throw err;
-    await new Promise((resolve) => setTimeout(resolve, ms));
+    await new Promise((resolve) => {
+      setTimeout(resolve, ms);
+      signal.addEventListener("abort", resolve, { once: true });
+    });
     return attempt();   // aborted while waiting: fetch rejects without asking
   }
 }
