@@ -128,21 +128,33 @@ REAL = {
         ("New Earswick", "city", 0, 0.4736755564168844, "New Earswick, York, ENG, United Kingdom"),
         ("New York", "city", 1, 0.8817923363604117, "New York, NY, United States of America"),
     ],
+    "Milano/de": [
+        ("Mailand", "city", 1, None, "Mailand, Italien"),
+        ("Milano", "city", 1, None, "Milano, 24030 Berbenno BG, Italien"),
+        ("Mailand", "county", 0, 0.5591950659226008, "Mailand, Lombardei, Italien"),
+    ],
+    "Lisboa/en": [
+        ("Lisbon", "city", 0.75, 0.7635036148306796, "Lisbon, Portugal"),
+        ("Liscia", "city", 0, 0.528013030029361, "Liscia, ABR, Italy"),
+        ("Lisboa", "city", 1, 0.1333846471351186, "Lisboa, Cabeceiras do Piauí, PI, Brazil"),
+    ],
 }
 
 
-@pytest.mark.parametrize("text, first", [
+@pytest.mark.parametrize("key, first", [
     ("Wien", "Wien, Österreich"),
     ("London", "London, ENG, Vereinigtes Königreich"),
     ("Lissabon", "Lissabon, Portugal"),
     ("Rom", "Rom, LAZ, Italien"),
     ("New York", "New York, NY, United States of America"),
+    ("Milano/de", "Mailand, Italien"),
+    ("Lisboa/en", "Lisbon, Portugal"),
 ])
-def test_the_place_meant_comes_first(tmp_path, text, first):
+def test_the_place_meant_comes_first(tmp_path, key, first):
     results = [{"name": n, "result_type": t, "rank": {"confidence": c, "importance": i}, "formatted": f}
-               for n, t, c, i, f in REAL[text]]
+               for n, t, c, i, f in REAL[key]]
     with proxy(tmp_path, body={"results": results}) as (base, _):
-        body = get(base, {**GOOD, "text": text})[2]
+        body = get(base, {**GOOD, "text": key.split("/")[0]})[2]
     got = [r["formatted"] for r in json.loads(body)["results"]]
     assert got[0] == first and sorted(got) == sorted(r["formatted"] for r in results)
 
@@ -153,19 +165,18 @@ def place(name, confidence=1, importance=0.5, result_type="city"):
 
 
 @pytest.mark.parametrize("results, expected", [
-    # The typed name wins, whatever its case, accents or spaces.
-    ([place("Rathausen"), place(" RATHÁUS ", 0, 0)], [" RATHÁUS ", "Rathausen"]),
-    # Ties keep Geoapify's order, and importance counts to one decimal only.
+    # Ties keep Geoapify's order, and the sum counts to one decimal only.
     ([place("a", importance=0.51), place("b", importance=0.54), place("c", importance=0.46)],
      ["a", "b", "c"]),
     # The placeholder counts as 1 for a city only.
     ([place("street", importance=0.20001, result_type="street"), place("known", importance=0.9),
       place("capital", importance=0.20000999999999997)], ["capital", "known", "street"]),
-    # Missing or broken fields count as nothing.
+    # Missing or broken fields count as 0.
     ([{"name": "none"}, {"name": "null", "rank": None, "result_type": None}, {"name": "text", "rank": "high"},
-      place("strings", "1", None), place("bool", True, [1]), {"name": 5}, "junk", None, 7,
-      place("good", 0.1, 0.1)],
-     ["good", "none", "null", "text", "strings", "bool", 5, "junk", None, 7]),
+      place("strings", "1", "1"), place("bool", True, True), place("nan", float("nan"), float("nan")),
+      place("inf", float("inf"), float("-inf")), place("huge", 10**400, 10**400), place("range", 2, -1),
+      "junk", None, 7, place("good", 0.1, 0.1)],
+     ["good", "none", "null", "text", "strings", "bool", "nan", "inf", "huge", "range", "junk", None, 7]),
 ])
 def test_ranking_rules_and_none_dropped(tmp_path, results, expected):
     with proxy(tmp_path, body={"results": results}) as (base, _):
