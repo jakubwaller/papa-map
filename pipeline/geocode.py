@@ -130,6 +130,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
+def _rank(result) -> tuple:
+    rank = result.get("rank") if isinstance(result, dict) else None
+    rank = rank if isinstance(rank, dict) else {}
+    return tuple(v if type(v) in (int, float) else 0
+                 for v in (rank.get("confidence"), rank.get("importance")))
+
+
 def ask(params: dict, key: str, upstream: str, timeout: float) -> tuple[int, dict]:
     """One request, no retry. Only the result list comes back, never an error body."""
     url = f"{upstream}?{urlencode({**params, 'apiKey': key})}"
@@ -144,7 +151,8 @@ def ask(params: dict, key: str, upstream: str, timeout: float) -> tuple[int, dic
         _log(f"upstream {e.code if isinstance(e, urllib.error.HTTPError) else type(e).__name__}")
         slow = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
         return (504 if slow else 502), {}
-    return 200, {"results": results}
+    # Geoapify's order can put a village above the city of that name; ties keep it.
+    return 200, {"results": sorted(results, key=_rank, reverse=True)}
 
 
 def make_server(address, key: str, budget: Budget, *, upstream=UPSTREAM, timeout=TIMEOUT_S):

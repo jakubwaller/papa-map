@@ -98,6 +98,31 @@ def test_passes_text_rounded_centre_and_language_and_nothing_else(tmp_path, capf
     assert "Rathaus" not in out and "203.0.113.7" not in out and KEY not in out
 
 
+def place(name, confidence, importance):
+    return {"name": name, "rank": {"confidence": confidence, "importance": importance}}
+
+
+@pytest.mark.parametrize("results, expected", [
+    # A village first, the city of that name third.
+    ([place("village", 1, 0.11), place("other", 0.5, 0.9), place("city", 1, 0.76)],
+     ["city", "village", "other"]),
+    # An unsure match first, the sure one second.
+    ([place("unsure", 0, 0.51), place("sure", 1, 0.86)], ["sure", "unsure"]),
+    # Ties keep Geoapify's order.
+    ([place("a", 1, 0.5), place("b", 1, 0.5), place("c", 1, 0.5)], ["a", "b", "c"]),
+    # A missing or broken rank counts as 0.
+    ([{"name": "none"}, {"name": "null", "rank": None}, {"name": "text", "rank": "high"},
+      place("strings", "1", None), place("bool", True, [1]), "junk", None, 7,
+      place("good", 0.1, 0.1)],
+     ["good", "none", "null", "text", "strings", "bool", "junk", None, 7]),
+])
+def test_best_ranked_first_and_none_dropped(tmp_path, results, expected):
+    with proxy(tmp_path, body={"results": results}) as (base, _):
+        status, _, body = get(base)
+    assert status == 200
+    assert [r["name"] if isinstance(r, dict) else r for r in json.loads(body)["results"]] == expected
+
+
 def test_length_is_counted_in_utf16_units_like_the_field():
     ok = lambda text: geocode.parse(urllib.parse.urlencode({"text": text, "lat": 1, "lon": 2}))
     assert ok("\U0001F476" * 2)          # two emoji: 4 units, 2 code points
