@@ -1,5 +1,13 @@
 # papa-map — build contract (v0)
 
+> **v123 amendment (2 Jan 2027, the search field asks Geoapify first through our own server, Photon as backup): no data shape change.**
+> New `GET /geocode?text&lang&lat&lon` (`pipeline/geocode.py`, compose service `geocode`, one proxied path), answering
+> Geoapify's `{results}` only: 400 bad input, 429 over 4 a second, 503 over 2,500 a UTC day, no key or unusable count
+> file, 502/504 upstream. The field asks it first and Photon when it fails (any non-2xx, network, unreadable, 2.5 s),
+> then Photon alone for 5 minutes, 30 after 503 (`geoapifyFirst`). `geoapifyFeatures` turns an answer into Photon's
+> shape. The add dialog stays on Photon. The footer shows "Powered by Geoapify"; the service worker never stores
+> `/geocode`. Shell pin `v=app116` becomes `v=app117`.
+
 > **v122 amendment (2 Jan 2027, search while the map is still loading, and one retry for Photon): no data shape change.**
 > Frontend only. Until the dataset had arrived the website's search field sat under the header (`boot` now calls
 > `positionZoomCtrl` before it waits), a query typed then got no map places until the next keystroke (`applyDataset`

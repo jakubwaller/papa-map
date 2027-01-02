@@ -108,6 +108,30 @@ services:
     cpu_shares: 512
     oom_score_adj: 500
 
+  # The search field's way to Geoapify (pipeline/geocode.py): the Caddyfile
+  # proxies GET /geocode here. Long-running like delta, with an image of its own
+  # (`docker compose up -d --build geocode`), no host port. The key is in
+  # geocode.env (git-ignored, server only); without it the service answers 503
+  # and search runs on Photon. The day's request count is in geocode-data/,
+  # outside everything served; that directory must exist and belong to uid 1000
+  # before `up` (docs/DEPLOY.md), or every request is refused.
+  geocode:
+    build: .
+    container_name: papamap-geocode
+    restart: unless-stopped
+    command: ["python", "-m", "pipeline.geocode"]
+    env_file:
+      - path: geocode.env
+        required: false
+    environment:
+      - PAPAMAP_GEOCODE_STATE=/geocode-data/count.json
+    volumes:
+      - ./geocode-data:/geocode-data
+    user: "1000:1000"
+    mem_limit: 128m
+    networks:
+      - web_proxy
+
   # The weekly city basemaps for the store app: `docker compose run --build
   # --rm tiles`, Sundays at 12:00 (docs/DEPLOY.md). Same image as the build
   # (it carries the pmtiles binary); writes web-data/tiles/*.pmtiles and

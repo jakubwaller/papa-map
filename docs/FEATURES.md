@@ -253,8 +253,9 @@ boundary.
   hiding the pin, open the popup, fly to zoom 16, fit the card to the view it
   lands in.
 - **Places in the world**, from three characters, from
-  [Photon](https://photon.komoot.io) — komoot's public demo server, running on
-  the same OpenStreetMap data. Nominatim was rejected rather than overlooked:
+  [Geoapify](https://www.geoapify.com/) (free plan), with
+  [Photon](https://photon.komoot.io) — komoot's public demo server — as the
+  backup; both run on OpenStreetMap data. Nominatim was rejected rather than overlooked:
   its usage policy forbids autocomplete outright, and a field that queries as
   you type is exactly that. Photon's own feature list says
   "search-as-you-type". Choosing a row fits the result's `extent` where it has
@@ -266,14 +267,31 @@ boundary.
   the flight's length earns it, or jumps if it is very long (see the nearest
   button).
 
+Geoapify is asked first, but not by the browser: the field calls the site's own
+`GET /geocode` (`pipeline/geocode.py`, the store app with the full address),
+which holds the key and passes on the text, the rounded centre and the language,
+nothing of the visitor's request. It is there so the free plan can never cost
+money: Geoapify's 3,000 requests a day are a soft limit with overage charges in
+the terms, so the proxy stops at 2,500 per UTC day (counted before each call, in
+`geocode-data/count.json`, refusing if that file is unusable) and 4 a second.
+
+On a network error, a non-2xx status, an unreadable body or no answer within
+2.5 s the same query goes to Photon, and that page load stays on Photon for five
+minutes, or 30 after a 503 (the day's quota or no key; `geoapifyFirst`, `web/search.js`). An empty
+answer is an answer, and a request aborted because the reader typed on is not a
+failure. A Geoapify answer is turned into Photon's feature shape
+(`geoapifyFeatures`), so one function makes the rows. The footer shows "Powered
+by Geoapify", as the free plan requires.
+
 This is the first feature on the site that sends something a reader typed to a
 party that is not OpenStreetMap, so it is deliberately frugal about it. Three
 characters before the first request, a 300 ms debounce, the previous request
-aborted so exactly one is ever in flight, `limit=5`, and a `lang` parameter only
-for the three languages Photon's dumps actually carry (German, English, French)
-— for the other twenty-nine no language is sent at all and the local name comes
-back, which is what the street sign says anyway. The location bias is the **map
-centre rounded to one decimal**, about 10 km, plus the zoom.
+aborted so exactly one is ever in flight, `limit=5`. Geoapify gets the site's
+language; Photon a `lang` parameter only for the three languages its dumps
+actually carry (German, English, French) — for the other twenty-nine it gets
+none and the local name comes back, which is what the street sign says anyway.
+The location bias is the **map centre rounded to one decimal**, about 10 km
+(Photon also gets the zoom).
 
 **The GPS fix is never sent**: `lastFix` is not in scope in that code path. That
 is a narrower promise than "the reader's position is never involved", and it is
@@ -282,8 +300,8 @@ reader's position because permission was already granted, the map centre *is*
 roughly where the reader is standing, and they never steered there. So the
 rounding is the protection, not the choice of variable: one decimal turns a
 street corner into "somewhere around Hamburg" before anything leaves the
-browser, and komoot learns a region rather than a position. It happens in
-exactly one function, `photonUrl`, with a test that pins `53.5511, 9.9937` to
+browser, and the geocoder learns a region rather than a position. It happens in
+exactly one function, `biasDegrees`, with a test that pins `53.5511, 9.9937` to
 `53.6, 10.0` and pins that `web/app.js` hands the centre over unrounded — two
 roundings would be two rules that can drift apart. The Datenschutz pages say
 this in the same words rather than the stronger one.
@@ -299,8 +317,8 @@ an error state. Offline, throttled or down, the world half contributes one quiet
 line in the dropdown and the map's own matches above it keep working. Never a
 toast — a toast would fire on every keystroke.
 
-Photon is also slow: 2.5–4 s is normal, and sometimes no answer comes at all. So
-the world group's label appears as soon as Photon is asked, with a spinner and
+Photon is slower: 2.5–4 s is normal, and sometimes no answer comes at all. So
+the world group's label appears as soon as a geocoder is asked, with a spinner and
 two placeholder rows, and a request is given up after 8 s
 (`PHOTON_TIMEOUT_MS`) with the same quiet line. An answer with rows is kept in
 memory for the session, so deleting a letter and typing it again costs neither

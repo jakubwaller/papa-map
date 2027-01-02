@@ -70,5 +70,5 @@ The walk must never write to OpenStreetMap or send anything on the visitor's beh
 - Add-a-place: open it and look, never submit.
 - No edits in MapComplete or openstreetmap.org if a link leads there.
 - Do not send the Feedback mail or complete a Ko-fi payment.
-- Search is backed by komoot's free Photon server: type like a person, no bulk queries.
+- Search is backed by Geoapify's free plan, with komoot's free Photon server as the backup: type like a person, no bulk queries.
 - `/ops.html` and `/private/` are not part of the product.

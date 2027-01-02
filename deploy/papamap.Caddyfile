@@ -1,9 +1,34 @@
 # Caddy config *inside* the papamap container. The public hostname, TLS and
 # the reverse_proxy to here all live in the host Caddy (see papamap.caddy).
+{
+	# No access log. The error log (a proxy that cannot be reached) would carry
+	# the request, and /geocode's query is what a reader typed.
+	log {
+		format filter {
+			wrap console
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+				request>uri delete
+			}
+		}
+	}
+}
+
 :8012 {
 	encode gzip
 	root * /srv
 	file_server
+
+	# The search field's geocoder (pipeline/geocode.py), this one path and GET
+	# only. It sets its own Cache-Control and CORS headers.
+	@geocode {
+		method GET
+		path /geocode
+	}
+	reverse_proxy @geocode papamap-geocode:8013
 
 	# The ops page is written by `pipeline.ops` next to stats.json (it lands
 	# in the same mounted directory, /srv/data), but /ops.html is the address

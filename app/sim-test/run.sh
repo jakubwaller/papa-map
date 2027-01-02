@@ -5,7 +5,7 @@
 # A phone the script booted is shut down again at the end; one already running is left alone.
 # Builds the app with sim-test/mock.js as the shell's first script, installs it
 # fresh, drives the popup flows and screenshots each step into sim-test/out/.
-# Nothing reaches OpenStreetMap: the mock answers for OSM, Photon and the delta.
+# Nothing reaches OpenStreetMap: the mock answers for OSM, Geoapify, Photon and the delta.
 set -u
 cd "$(dirname "$0")/.."
 PLATFORM=${1:?usage: run.sh ios|android}

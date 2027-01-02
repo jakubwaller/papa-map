@@ -381,3 +381,12 @@ test("the search-insensitive match is for navigations only", async () => {
   const answer = await fire(handlers, `${ORIGIN}/app.js?v=off1`).responded;
   assert.equal(answer.type, "error", "a pinned asset matched a different pin");
 });
+
+test("the search proxy's answers are never stored: the address holds what was typed", () => {
+  const sw = loadSW();
+  assert.match(SRC, /geocode\$/);
+  let answered = false;
+  sw.handlers.fetch({ request: { method: "GET", url: `${ORIGIN}/geocode?text=abc`, mode: "cors" },
+    respondWith: () => { answered = true; }, waitUntil: () => {} });
+  assert.equal(answered, false);
+});

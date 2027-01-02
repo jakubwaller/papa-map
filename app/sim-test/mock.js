@@ -1,6 +1,6 @@
 // Smoke test of the store app on a simulated phone (sim-test/run.sh loads this
 // as the first script of the bundled shell; never part of a store build).
-// Stands in for OSM, Photon and the delta file — nothing reaches
+// Stands in for OSM, Geoapify, Photon and the delta file — nothing reaches
 // OpenStreetMap — and drives the popup flows by tapping the real DOM. Every
 // line it logs starts with [TEST]; run.sh takes a screenshot at each SHOT.
 (() => {
@@ -75,6 +75,9 @@
       if (path.includes("/changesets")) return json({ changesets: [] });
       return text("");
     }
+    if (url.includes("papamap.de/geocode")) return json({ results: [
+      { place_id: "mock-1", result_type: "amenity", lon: RESULT.lon, lat: RESULT.lat, name: "Mock Café",
+        street: "Teststraße", housenumber: "1", city: "Hamburg" }] });
     if (url.includes("photon.komoot.io")) return json({ type: "FeatureCollection", features: [
       { type: "Feature", geometry: { type: "Point", coordinates: [RESULT.lon, RESULT.lat] },
         properties: { osm_type: "N", osm_id: 990000001, osm_key: "amenity", osm_value: "cafe", name: "Mock Café",

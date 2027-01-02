@@ -62,8 +62,9 @@ node --test app/*.test.mjs app/ios/*.test.mjs app/android/*.test.mjs  # store ap
 
 ## Deploy
 
-Static files, no API, no database. A `caddy:2-alpine` container serves `web/`, so `git pull`
-is the deploy, and a nightly cron rebuilds the data:
+Static files, no database. A `caddy:2-alpine` container serves `web/`, so `git pull`
+is the deploy, and a nightly cron rebuilds the data. Beside it run the live updates and a small
+search proxy that holds the Geoapify key:
 
 ```cron
 0 2 * * * cd /path/to/papa-map && flock --verbose -w 21600 /tmp/overpass.lock docker compose run --build --rm pipeline timeout -k 5m 6h python -m pipeline.run >> pipeline.log 2>&1; sleep 900; docker compose run --build --rm ops >> ops.log 2>&1

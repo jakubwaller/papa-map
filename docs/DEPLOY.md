@@ -2,7 +2,7 @@
 
 The site is static: the nightly pipeline writes the dataset files into `web/data/` and the area
 and leaderboard pages into `web/wickeltische/`, and any web server serves `web/` as plain files.
-**No API process and no database** — nothing to keep running except a web server and cron.
+No database. The two long-running processes beside the web server are the live updates (`delta`) and the search proxy (`geocode`), and the site works without either.
 
 The live deployment runs the bundled `docker-compose.yml`: a `caddy:2-alpine` container that
 bind-mounts `web/`, which is why `git pull` is the whole deploy for a web-only change and no
@@ -66,6 +66,34 @@ DOMAIN {
 If Caddy runs in a container, bind-mount the site into it first (add
 `- /path/to/papa-map/web:/srv/papa-map:ro` to the caddy service's `volumes:` and point
 `root` at `/srv/papa-map`), then `caddy reload`.
+
+## Search proxy (`geocode`)
+
+`pipeline/geocode.py` answers `GET /geocode` for the search field: it adds the Geoapify key, stops
+at 2,500 requests a UTC day and 4 a second, and logs neither text nor addresses. Without it, or
+without a key, search runs on Photon. First deploy, on the server, in this order:
+
+```bash
+cd /path/to/papa-map
+mkdir -p geocode-data                      # before `up`: Docker would create it root-owned, and then every request is refused
+(umask 077; printf 'GEOAPIFY_KEY=%s\n' 'PASTE_KEY_HERE' > geocode.env)   # git-ignored
+git pull --ff-only                         # the web files go live here; until the next two commands search uses Photon
+docker compose up -d --build geocode
+docker compose up -d --force-recreate papamap   # the Caddyfile is a single-file bind mount
+docker logs papamap-geocode                # "listening on :8013, key set"
+curl -s 'https://papamap.de/geocode?text=Hamburg&lat=53.6&lon=10.0&lang=de' | head -c 200
+cat geocode-data/count.json                # the count went up by one
+```
+
+Later changes under `pipeline/geocode.py` need `docker compose up -d --build geocode`; a new key needs
+`docker compose up -d geocode`. A garbage `count.json` refuses every request. Replace it
+with a used-up day (no restart, the file is read on every request; search is on Photon until the next UTC day):
+
+```bash
+printf '{"day":"%s","count":2500}\n' "$(date -u +%F)" > geocode-data/count.json
+```
+
+Never delete the file on a day with requests: the count would restart at zero, past the free 3,000.
 
 ## Weekly city basemaps (store app)
 

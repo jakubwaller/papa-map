@@ -62,29 +62,44 @@
      das Eingetippte mit den Namen der Wickeltische und Orte, die ohnehin schon geladen sind.
      Dieser Abgleich läuft ausschließlich auf Ihrem Gerät; er sendet nichts an diesen Server und
      nichts an Dritte.</p>
-  <p>Ab dem dritten Zeichen fragt die Seite zusätzlich den Ortssuchdienst Photon nach Orten und
-     Adressen weltweit. Betrieben wird er von der komoot GmbH, Kienberger Allee 4, 12529
-     Schönefeld (<a href="https://www.komoot.com/privacy">Datenschutzerklärung von komoot</a>).
-     Übertragen werden dabei: der von Ihnen eingetippte Text; die Sprache der Oberfläche, aber nur
-     bei Deutsch, Englisch und Französisch — für alle anderen Sprachen wird keine Sprachangabe
-     gesendet; der Mittelpunkt des gerade sichtbaren Kartenausschnitts, auf eine Nachkommastelle
-     gerundet, also auf etwa 10 km genau; die Zoomstufe der Karte; und, wie bei jedem Abruf im
-     Internet, Ihre IP-Adresse. Ausschnitt und Zoomstufe sind dafür da, dass der Dienst Treffer in
-     der Nähe dessen, was Sie gerade ansehen, nach vorne stellt.</p>
-  <p>Das geschieht nur, während Sie in diesem Feld tippen, und erst ab dem dritten Zeichen; die
-     Eingaben werden kurz gesammelt, sodass nicht jeder Tastendruck eine eigene Anfrage auslöst.
-     <strong>Die Position aus der Ortung wird dabei nie gesendet</strong>, gesendet wird allein der
-     gerundete Mittelpunkt der Karte. Zeigt die Karte gerade Ihre Umgebung, etwa weil Sie die
-     Ortung benutzt haben oder die Karte an Ihrem Standort geöffnet wurde, liegt dieser Mittelpunkt
-     in Ihrer Nähe: Der Dienst erfährt dann Ihre Gegend auf etwa 10 km genau, nicht Ihren Standort.
-     Rechtsgrundlage: Art. 6 Abs. 1 lit. f
-     DSGVO. Möchten Sie nichts übertragen, benutzen Sie das Feld einfach nicht: Die Karte ist ohne
-     Suche vollständig nutzbar, und die Treffer unter den Wickeltischen und Orten der Karte findet
-     Ihr Gerät ohnehin selbst.</p>
+  <p>Ab dem dritten Zeichen fragt die Seite zusätzlich nach Orten und Adressen weltweit. Die
+     Anfrage geht zuerst an den Server dieser Website (über Cloudflare, siehe oben), und er reicht
+     sie an den Ortssuchdienst Geoapify weiter. Weitergereicht werden der von Ihnen eingetippte
+     Text, die Sprache der Oberfläche und der Mittelpunkt des gerade sichtbaren
+     Kartenausschnitts, auf eine Nachkommastelle gerundet, also auf etwa 10 km genau. <strong>Ihre
+     IP-Adresse wird nicht an Geoapify weitergegeben</strong>, auch keine anderen Angaben Ihres
+     Browsers. Unser Server speichert und protokolliert weder den Text noch den Mittelpunkt; er
+     zählt nur, wie viele Anfragen er am Tag weiterreicht.</p>
+  <p>Geoapify wird betrieben von der KEPTAGO LTD, N. Nikolaidi &amp; T. Kolokotroni, ONISIFOROU
+     CENTER, 2nd Floor, 8011 Paphos, Zypern
+     (<a href="https://www.geoapify.com/privacy-policy/">Datenschutzerklärung von Geoapify</a>).
+     Nach deren Angaben läuft der Dienst in Rechenzentren in der EU, und die Daten erfolgreicher
+     Anfragen werden in der Regel höchstens 24 Stunden aufbewahrt.</p>
+  <p>Den Ortssuchdienst Photon fragt Ihr Browser selbst, und nur, wenn der erste Weg ausfällt:
+     wenn er nicht erreichbar ist, einen Fehler oder eine unlesbare Antwort liefert, nach
+     2,5 Sekunden noch nicht geantwortet hat oder das Tageskontingent aufgebraucht ist. Dieselbe
+     Eingabe geht dann an Photon, und für eine Weile (je nach Ursache fünf oder
+     30 Minuten) fragt die Seite nur Photon. Betrieben wird Photon von der komoot GmbH,
+     Kienberger Allee 4, 12529 Schönefeld
+     (<a href="https://www.komoot.com/privacy">Datenschutzerklärung von komoot</a>). Übertragen
+     werden dabei: der eingetippte Text; die Sprache der Oberfläche, aber nur bei Deutsch,
+     Englisch und Französisch; derselbe gerundete Mittelpunkt; die Zoomstufe der Karte; und, wie
+     bei jedem Abruf im Internet, Ihre IP-Adresse.</p>
+  <p>Mittelpunkt und Zoomstufe sind dafür da, dass Treffer in der Nähe dessen, was Sie gerade
+     ansehen, vorne stehen. Das alles geschieht nur, während Sie in diesem Feld tippen, und erst ab
+     dem dritten Zeichen; die Eingaben werden kurz gesammelt, sodass nicht jeder Tastendruck eine
+     eigene Anfrage auslöst. <strong>Die Position aus der Ortung wird dabei nie gesendet</strong>,
+     gesendet wird allein der gerundete Mittelpunkt der Karte. Zeigt die Karte gerade Ihre
+     Umgebung, etwa weil Sie die Ortung benutzt haben oder die Karte an Ihrem Standort geöffnet
+     wurde, liegt dieser Mittelpunkt in Ihrer Nähe: Der Suchdienst erfährt dann Ihre Gegend auf
+     etwa 10 km genau, nicht Ihren Standort. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Möchten
+     Sie nichts übertragen, benutzen Sie das Feld einfach nicht: Die Karte ist ohne Suche
+     vollständig nutzbar, und die Treffer unter den Wickeltischen und Orten der Karte findet Ihr
+     Gerät ohnehin selbst.</p>
   <h2>Ort hinzufügen (Ortsliste)</h2>
   <p>Öffnen Sie „Ort hinzufügen“, listet die Seite Cafés, Läden und ähnliche Orte rund um die
-     Kartenmitte, für die OpenStreetMap noch keinen Wickeltisch verzeichnet. Die Liste kommt vom
-     selben Ortssuchdienst Photon der komoot GmbH wie die Suche oben. Übertragen werden dabei: der
+     Kartenmitte, für die OpenStreetMap noch keinen Wickeltisch verzeichnet. Die Liste kommt immer
+     vom Ortssuchdienst Photon der komoot GmbH (siehe oben), nicht von Geoapify. Übertragen werden dabei: der
      Mittelpunkt des gerade sichtbaren Kartenausschnitts, <strong>auf drei Nachkommastellen
      gerundet, also auf etwa 100 m genau</strong> — so genau, wie eine Liste der Orte in Ihrer
      Straße es braucht; die Sprache der Oberfläche, aber nur bei Deutsch, Englisch und
@@ -184,10 +199,11 @@
   <p>PapaMap gibt es zusätzlich als App: für iPhone und iPad über den App Store und über
      TestFlight, für Android über Google Play. Die App ist dieselbe Karte in einer nativen Hülle. Es gilt derselbe Grundsatz: kein Konto bei uns,
      keine Analyse-, Tracking- oder Werbebausteine, kein eigenes Absturz-Meldesystem, keine
-     Push-Nachrichten. Die App selbst spricht mit drei Servern — papamap.de für die
-     Wickeltisch-Daten und die Offline-Städte, openstreetmap.org für Kartenkacheln und für Ihre
-     Antworten und, nur während Sie im Suchfeld tippen oder „Ort hinzufügen“ öffnen,
-     photon.komoot.io für die weltweite Ortssuche und die Ortsliste. Unter Android läuft die Karte in der WebView des Systems; deren eingebauter
+     Push-Nachrichten. Die App selbst spricht mit papamap.de für die
+     Wickeltisch-Daten und die Offline-Städte, mit openstreetmap.org für Kartenkacheln und für Ihre
+     Antworten und, nur während Sie im Suchfeld tippen oder „Ort hinzufügen“ öffnen, mit den
+     Ortssuchen: papamap.de (weitergereicht an Geoapify) und ersatzweise photon.komoot.io für die
+     weltweite Ortssuche, photon.komoot.io für die Ortsliste. Unter Android läuft die Karte in der WebView des Systems; deren eingebauter
      Schutz vor gefährlichen Websites (Google Safe Browsing) gleicht die Adressen, die die App
      lädt, mit Listen von Google ab und kann sich dafür mit Google verbinden. Hinzu kommt, was
      Sie über einen Link öffnen, und die Rolle von Apple und Google
@@ -248,8 +264,8 @@
   <h2>App: Suche</h2>
   <p>Das Suchfeld arbeitet in der App wie auf der Website (siehe „Suche (Ort oder Adresse)“ oben):
      Treffer unter den Wickeltischen und Orten der Karte findet die App auf dem Gerät, ohne etwas
-     zu senden; ab dem dritten Zeichen fragt sie zusätzlich Photon der komoot GmbH nach Orten und
-     Adressen weltweit, mit denselben Angaben und derselben Rechtsgrundlage wie oben beschrieben.
+     zu senden; ab dem dritten Zeichen fragt sie zusätzlich über papamap.de Geoapify, bei dessen Ausfall
+     Photon der komoot GmbH, nach Orten und Adressen weltweit, mit denselben Angaben und derselben Rechtsgrundlage wie oben beschrieben.
      Ohne Netz bleibt die Suche in den Wickeltisch-Daten nutzbar; die weltweite Suche meldet dann
      nur, dass sie nicht erreichbar ist. Auch hier wird die Position aus der Ortung nie gesendet,
      nur der gerundete Mittelpunkt der Karte; zeigt die Karte Ihre Umgebung — etwa weil sie an
@@ -375,6 +391,6 @@
      <a href="mailto:papamap@jakubwaller.eu">papamap@jakubwaller.eu</a>.</p>
   <p>Außerdem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren
      (Art. 77 DSGVO), zum Beispiel bei der Behörde an Ihrem Wohnort.</p>
-  <p style="margin-top:30px">Stand: 23. Dezember 2026</p>
+  <p style="margin-top:30px">Stand: 2. Januar 2027</p>
   <p><a href="./">← Zur Karte</a></p>
 </body></html>

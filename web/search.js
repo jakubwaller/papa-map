@@ -9,9 +9,12 @@
 // the world, from a geocoder — because a parent planning a trip wants to look
 // at Lisbon before they are standing in it, and this map has no street index
 // of its own.
-import { haversineKm } from "./datasource.js?v=app116";
+import { haversineKm } from "./datasource.js?v=app117";
 
-// ---- The geocoder ----
+// ---- The geocoders ----
+// Geoapify first, Photon when it fails (geoapifyFirst below). The add dialog's
+// nearby list is Photon only.
+//
 // Photon (komoot), not Nominatim. Nominatim's usage policy forbids
 // autocomplete outright ("no heavy uses ... no bulk geocoding ... autocomplete
 // search"), and a field that queries on every keystroke is exactly that.
@@ -71,6 +74,40 @@ export async function retryOnce(attempt, signal, ms = PHOTON_RETRY_MS) {
   }
 }
 
+// Geoapify is asked through our own server (pipeline/geocode.py), which holds
+// the key and stops before the free plan's daily limit. A relative path; the
+// store app prefixes the site, as for the data files.
+export const GEOCODE_PATH = "geocode";
+// Geoapify normally answers in 0.3-0.9 s.
+export const GEOAPIFY_TIMEOUT_MS = 2500;
+export const GEOAPIFY_REST_MS = 5 * 60 * 1000;
+// After a 503: the day's quota is used up, or there is no key.
+export const GEOAPIFY_QUOTA_REST_MS = 30 * 60 * 1000;
+
+// `geoapify` and `photon` do the asking. A failed or slow `geoapify` hands this
+// query to Photon and rests it; `state` is the caller's { restUntil }, in memory
+// only. A request aborted by the caller's own signal is the reader typing on,
+// not a failure. An error's `status` is the proxy's HTTP status.
+export async function geoapifyFirst(geoapify, photon, signal, state,
+  { timeoutMs = GEOAPIFY_TIMEOUT_MS, now = Date.now } = {}) {
+  if (now() >= state.restUntil) {
+    const ctrl = new AbortController(), stop = () => ctrl.abort();
+    const timer = setTimeout(stop, timeoutMs);
+    signal.addEventListener("abort", stop, { once: true });
+    try {
+      return await geoapify(ctrl.signal);
+    } catch (err) {
+      if (signal.aborted) throw err;
+      state.restUntil = now()
+        + (err?.status === 503 ? GEOAPIFY_QUOTA_REST_MS : GEOAPIFY_REST_MS);
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+  return photon();
+}
+
 // The bias point is the map's centre rounded to one decimal — about 10 km at
 // these latitudes, a city rather than a street corner.
 //
@@ -85,9 +122,11 @@ export async function retryOnce(attempt, signal, ms = PHOTON_RETRY_MS) {
 // Datenschutz page says exactly this, rather than promising more than the
 // code delivers.
 //
-// Rounded in exactly one place, photonUrl below: two roundings are two rules
-// that can drift apart, and the one that drifts is the one nobody tested.
+// Rounded in exactly one place, biasDegrees, for both geocoders: two roundings
+// are two rules that can drift apart, and the one that drifts is the one nobody
+// tested.
 export const PHOTON_BIAS_DECIMALS = 1;
+const biasDegrees = (n) => n.toFixed(PHOTON_BIAS_DECIMALS);
 
 // Case- and diacritic-insensitive, both sides. NFD splits "ü" into "u" plus a
 // combining diaeresis and the range strips the mark, so a German reader typing
@@ -149,14 +188,53 @@ export function photonUrl(query, {
   const l = photonLang(lang);
   if (l) p.set("lang", l);
   if (Number.isFinite(lat) && Number.isFinite(lon)) {
-    p.set("lat", lat.toFixed(PHOTON_BIAS_DECIMALS));
-    p.set("lon", lon.toFixed(PHOTON_BIAS_DECIMALS));
+    p.set("lat", biasDegrees(lat));
+    p.set("lon", biasDegrees(lon));
     // Photon weighs the bias by zoom (its default is 12). Sending the map's
     // own zoom is what makes a search from a city view prefer that city and
     // one from a continent view not pretend to.
     if (Number.isFinite(zoom)) p.set("zoom", String(Math.round(zoom)));
   }
   return `${endpoint}?${p}`;
+}
+
+// The site's language codes are all ISO 639-1 ("no" included), which is what
+// Geoapify takes. The centre is required: every request is biased.
+export function geocodeUrl(query, { lang, lat, lon }) {
+  const p = new URLSearchParams({
+    text: String(query), lang, lat: biasDegrees(lat), lon: biasDegrees(lon),
+  });
+  return `${GEOCODE_PATH}?${p}`;
+}
+
+// Geoapify's result_type in Photon's words, for PHOTON_ZOOM.
+const GEOAPIFY_TYPES = {
+  building: "house", amenity: "house", street: "street", suburb: "district",
+  district: "district", postcode: "district", city: "city", county: "county",
+  state: "state", country: "country",
+};
+
+// A Geoapify answer in Photon's shape, so photonResults makes the rows of both.
+// Throws on a body with no result list: that is a failure, not "nothing found".
+export function geoapifyFeatures(json) {
+  if (!Array.isArray(json?.results)) throw new Error("geoapify: unreadable answer");
+  return { features: json.results.map((r) => {
+    const b = r?.bbox;
+    return {
+      geometry: { coordinates: [r?.lon, r?.lat] },
+      properties: {
+        // A postcode or a suburb has no `name`, its own field is the name.
+        name: r?.name || r?.[r?.result_type],
+        street: r?.street, housenumber: r?.housenumber,
+        city: r?.city, state: r?.state, country: r?.country,
+        type: GEOAPIFY_TYPES[r?.result_type],
+        // photonResults wants [west, north, east, south].
+        extent: b && [b.lon1, b.lat2, b.lon2, b.lat1],
+        // photonResults de-duplicates on these two.
+        osm_type: "geoapify", osm_id: r?.place_id,
+      },
+    };
+  }) };
 }
 
 // One row's two lines. Photon has no single "label" field — it returns the

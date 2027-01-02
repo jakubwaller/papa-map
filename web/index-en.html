@@ -186,7 +186,7 @@
   <meta name="apple-mobile-web-app-title" content="PapaMap" />
 
   <link rel="stylesheet" href="vendor/maplibre-gl.css" />
-  <link rel="stylesheet" href="style.css?v=app116" />
+  <link rel="stylesheet" href="style.css?v=app117" />
 
   <!-- The two big dataset files, asked for while the scripts still download
        and parse: boot() only gets to its fetch() once maplibre-gl.js and the
@@ -204,7 +204,7 @@
        its in-app browser (?app=1), and the donate span in the footer is
        hidden under that class. web/in-app.js says why the app may not show a
        donate link at all. -->
-  <script src="in-app.js?v=app116"></script>
+  <script src="in-app.js?v=app117"></script>
 </head>
 <body>
   <div id="map"></div>
@@ -222,7 +222,7 @@
         <circle cx="10.5" cy="10.5" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/>
         <path d="M15.4 15.4L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
-      <input id="search-input" type="text" role="combobox" aria-expanded="false"
+      <input id="search-input" maxlength="200" type="text" role="combobox" aria-expanded="false"
              aria-autocomplete="list" aria-controls="search-results" aria-haspopup="listbox"
              autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
              enterkeyhint="search" placeholder="Ort oder Adresse suchen"
@@ -382,9 +382,11 @@
        app hides it (.in-app, in-app.js) or cuts it out of its own copy of this
        file (app/shell.mjs), and dropping the <a> alone would leave a dangling
        "·". -->
-  <!-- One line on a phone (checked at 375 and 360px): Kontakt lives in the header,
-       the box takes the full width and the separators are a pixel tighter. -->
-  <div id="attribution">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a><span class="donate"> · <a href="https://ko-fi.com/jakubwaller" target="_blank" rel="noopener" title="Kaffee spendieren" data-i18n="kofi" data-i18n-desc="ariaKofi">☕ Kaffee</a></span><span class="made"> · <a href="https://jakubwaller.eu" rel="author">Made with ♥ in Hamburg by Jakub Waller</a></span></div>
+  <!-- Geoapify's free plan asks for its credit, a followed link; with it the
+       line wraps in two on a phone, still below the nearest pill (360 and 390px).
+       Kontakt lives in the header, the box takes the full width and the
+       separators are a pixel tighter. -->
+  <div id="attribution">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Powered by <a href="https://www.geoapify.com/">Geoapify</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a><span class="donate"> · <a href="https://ko-fi.com/jakubwaller" target="_blank" rel="noopener" title="Kaffee spendieren" data-i18n="kofi" data-i18n-desc="ariaKofi">☕ Kaffee</a></span><span class="made"> · <a href="https://jakubwaller.eu" rel="author">Made with ♥ in Hamburg by Jakub Waller</a></span></div>
 
   <!-- The one tap the map is for, so it is the one control with its name
        written on it: a pill at the foot of the map, not a fourth icon in the
@@ -519,6 +521,6 @@
   <div id="toast" role="status"></div>
 
   <script src="vendor/maplibre-gl.js"></script>
-  <script type="module" src="app.js?v=app116"></script>
+  <script type="module" src="app.js?v=app117"></script>
 </body>
 </html>
