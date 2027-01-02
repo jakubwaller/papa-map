@@ -243,3 +243,16 @@ test("the venue step asks table, play and high chair, and its intent keeps the a
   assert.match(src, /const VENUE_Q_SEL = \{ table: "\.ask", play: "\.ask-play", hc: "\.ask-hc" \};/);
   assert.match(src, /const venue = venueFromIntent\(intent\);/);
 });
+
+// The search field's `top` comes from positionZoomCtrl; without this call the
+// website kept it under the header until the dataset had loaded.
+test("boot seats the search field before it waits for the data", () => {
+  assert.match(src, /positionZoomCtrl\(\);\n  const loaded = await loadDataset\(DATA_URLS\);/);
+});
+
+// Both happen when the data lands, which no unit test reaches without a DOM.
+test("a search made while the data loads survives its arrival", () => {
+  assert.match(src, /if \(!SAVED_VIEW && !searchFlew\) fitHome\(\);/);
+  assert.match(src, /function pickSearchRow\(row\) \{\n  closeSearch\(\);\n  searchFlew = true;/);
+  assert.match(src, /if \(searchInput\.value\.trim\(\)\) \{\n    searchLocal = matchLocal/);
+});
