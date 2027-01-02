@@ -14,9 +14,9 @@ import { loadFeatures, loadPlaces, placeFeatures, splitPlaces, filterFeatures, c
          mergeFeatureCollection, isDeltaFresh, foldOpen, roomAnsweredHere, applyAnswerOverrides, mergeAnswerOverride,
          deltaFingerprint, isDeltaOlder, resolvePopupObj,
          geoFailKey, pruneAnswerOverrides, resolveDataUrl, selectAddedPlace, addWatchSince, flightLength, flightMs,
-         zoneForFeature, nearestFeature, parseSavedView, WHEELCHAIR_STATES } from "./datasource.js?v=app115";
+         zoneForFeature, nearestFeature, parseSavedView, WHEELCHAIR_STATES } from "./datasource.js?v=app116";
 import { STRINGS, LANGS, DEFAULT_LANG, NUMBER_LOCALE, pickLang, fmt,
-         canonicalUrl, langUrl, isCrawler, VENUE_THANKS, VENUE_AFTER } from "./i18n.js?v=app115";
+         canonicalUrl, langUrl, isCrawler, VENUE_THANKS, VENUE_AFTER } from "./i18n.js?v=app116";
 import { LIVE, endpoints, startLogin, finishLogin, userInfo, ensureUserInfo, revoke, getToken, getUser,
          getUserId, setLogin, clearLogin, takeIntent, keepRoundTripAcrossRestarts, dropStaleRoundTrip, preferReturn,
          roomChoices, roomChoicesMore, roomPatch, tablePatch,
@@ -25,7 +25,7 @@ import { LIVE, endpoints, startLogin, finishLogin, userInfo, ensureUserInfo, rev
          HIGHCHAIR_CHOICES, isHighchairChoice, isHighchairVenue, highchairPatch,
          isWheelchairChoice, wheelchairPatch,
          DESCRIPTION_CHOICE, DESCRIPTION_MAX, descriptionPatch,
-         writeTags } from "./osm.js?v=app115";
+         writeTags } from "./osm.js?v=app116";
 // "Mein PapaMap" (CONTRACT.md v39): pure logic only, the same split
 // datasource.js keeps — the dialog's DOM and the changesets fetch are below,
 // next to the offline dialog's own wiring.
@@ -33,7 +33,7 @@ import { answeredPercent, areaAnswered, areaPercent, siteAnswered, sitePercent, 
          isSaved, addSaved, removeSaved,
          extractAnswers, mergeAnswers, newestClosedAt, buildFeatureGrid, answersInArea, totalAnswers,
          changesetsUrl, pageBoundary, advanceBackfillCursor, reopenGap, refreshApplies,
-         INTRO_KEY, introKind, INTRO_FEATURES } from "./me.js?v=app115";
+         INTRO_KEY, introKind, INTRO_FEATURES } from "./me.js?v=app116";
 // The store app's seam (app/). On the website isNative() is false and every
 // branch below that asks it takes the path the page always took.
 import { isNative, platform, AUTH_REDIRECT, loadDatasetNative, loadJSONNative, locateNative, interceptLinks,
@@ -43,28 +43,28 @@ import { isNative, platform, AUTH_REDIRECT, loadDatasetNative, loadJSONNative, l
          cityRowState, latestOnly, lateDownload,
          formatMB, citiesToMount, checkLocationPermissionNative, locateNativeCoarse,
          onBrowserFinished, onBackButton, SITE,
-         reviewTracker } from "./native.js?v=app115";
+         reviewTracker } from "./native.js?v=app116";
 // The selected-place marker's own drawing module (CONTRACT.md v44): pure
 // string builders, no DOM of their own — the one maplibregl.Marker that
 // shows the result is this file's, next to the popup it belongs beside.
-import { signPinKind, signPinInk, signPinSvg, SIGN_PIN_ASPECT } from "./sign-pin.js?v=app115";
+import { signPinKind, signPinInk, signPinSvg, SIGN_PIN_ASPECT } from "./sign-pin.js?v=app116";
 // The search field's own pure half (CONTRACT.md v46): what matches, what URL
 // the geocoder is asked and how its answer becomes a row. The field, the
 // dropdown and the keyboard are below, next to the map they move.
 import { matchLocal, photonUrl, photonResults, LOCAL_MIN_CHARS, PHOTON_MIN_CHARS,
-         PHOTON_DEBOUNCE_MS, PHOTON_TIMEOUT_MS } from "./search.js?v=app115";
+         PHOTON_DEBOUNCE_MS, PHOTON_TIMEOUT_MS, retryOnce } from "./search.js?v=app116";
 // opening_hours -> open-right-now, evaluated on the place's own clock (its
 // IANA zone from the data, CONTRACT v80; the viewer's clock when the data
 // names none). Pure and deliberately
 // narrow: anything it can't parse confidently comes back "unknown" and the
 // popup shows nothing extra rather than a claim that might be wrong.
-import { isOpenNow } from "./opening-hours.js?v=app115";
+import { isOpenNow } from "./opening-hours.js?v=app116";
 // The add dialog's place list (CONTRACT.md v62): Photon's places around the
 // map centre, as rows, minus what the map already has a pin for.
 import { venueReverseUrl, venueSearchUrl, venueRows, venueDistance, venueCentreKey,
          isVenue, isSearchVenue, VENUE_MIN_ZOOM, venueAnswer, venueFromIntent,
-         venueQuestions } from "./venues.js?v=app115";
-// The bundled shell's pin (`?v=app115`), what the intro key records.
+         venueQuestions } from "./venues.js?v=app116";
+// The bundled shell's pin (`?v=app116`), what the intro key records.
 const SHELL_PIN = new URL(import.meta.url).searchParams.get("v");
 
 // ---- Language: German default, thirty-two languages, picked not cycled. A shared
@@ -2077,9 +2077,12 @@ const photonCache = new Map();    // url -> rows, this session only
 async function photonJson(url, ctrl) {
   const timer = setTimeout(() => ctrl.abort(), PHOTON_TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
-    if (!res.ok) throw new Error(`photon ${res.status}`);
-    return await res.json();
+    // Every failure, not only a 503: one without a CORS header reads as a network error here.
+    return await retryOnce(async () => {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(`photon ${res.status}`);
+      return res.json();
+    }, ctrl.signal);
   } finally {
     clearTimeout(timer);
   }
@@ -2199,7 +2202,7 @@ function renderSearch() {
   // again a moment later on every single keystroke.
   if (searchWorldState === "failed") searchList.append(searchNoteEl(t("searchFailed")));
   else if (!searchRows.length && !loading)
-    searchList.append(searchNoteEl(t("searchNone")));
+    searchList.append(searchNoteEl(t(dataReady ? "searchNone" : "dataLoading")));
   // Only ever under a field that has focus. A geocoder answer landing after
   // the reader already picked a row, or a language switch re-rendering the
   // rows, must not drop the list over the card they went to (6 Oct 2026,
@@ -2332,7 +2335,7 @@ async function sendPhoton(url) {
     searchWorldState = "ok";
   } catch {
     // Aborted, too slow, offline, throttled, or komoot simply down: their terms promise
-    // no availability at all. Nothing is retried and nothing is toasted.
+    // no availability at all. photonJson has retried once; nothing is toasted.
     if (photonRequest !== ctrl) return;
     searchWorld = [];
     searchWorldState = "failed";
@@ -4069,6 +4072,12 @@ function applyDataset(fc, places, stats, areas) {
   areaIndex = Array.isArray(areas) ? areas : null;
   updateRegionsLink();
   renderMergedDataset();
+  // Typed before the data was here: the map's own places are matched now, not
+  // at the next keystroke.
+  if (searchInput.value.trim() && document.activeElement === searchInput) {
+    searchLocal = matchLocal(allFeatures, allPlaces, searchInput.value.trim(), mapCentre());
+    renderSearch();
+  }
   // Only a dialog drawn in the loading state: any other re-render would pull
   // the markup out from under a focused button on every background refresh.
   if (meRenderedLoading) { meRenderedLoading = false; if (meDialog.open) renderMeDialog(); }
@@ -4305,6 +4314,8 @@ async function boot() {
   // or a fast fix would open on the reader only for fitHome to undo it a
   // moment later.
   const locationFix = openAtLocationFix();
+  // Before the wait, or the search field sits hidden under the header until the data is in.
+  positionZoomCtrl();
   const loaded = await loadDataset(DATA_URLS);
   lastJsons = loaded.map((l) => l.json);
   // dataReady before applyDataset, not after: its own refreshPins() call

@@ -9,7 +9,7 @@
 // the world, from a geocoder — because a parent planning a trip wants to look
 // at Lisbon before they are standing in it, and this map has no street index
 // of its own.
-import { haversineKm } from "./datasource.js?v=app115";
+import { haversineKm } from "./datasource.js?v=app116";
 
 // ---- The geocoder ----
 // Photon (komoot), not Nominatim. Nominatim's usage policy forbids
@@ -53,6 +53,20 @@ export const PHOTON_DEBOUNCE_MS = 300;
 // Photon normally answers in 2.5-4 s (measured 2 Oct 2026) and sometimes not
 // at all. Twice the slow end of normal, then the field says it is unavailable.
 export const PHOTON_TIMEOUT_MS = 8000;
+
+// Photon throttles bursts with a 503 (seen 2 Jan 2027 after 7 quick requests),
+// which someone typing slowly can cause alone. One more try, then "unavailable".
+export const PHOTON_RETRY_MS = 1500;
+
+export async function retryOnce(attempt, signal, ms = PHOTON_RETRY_MS) {
+  try {
+    return await attempt();
+  } catch (err) {
+    if (signal.aborted) throw err;
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    return attempt();   // aborted while waiting: fetch rejects without asking
+  }
+}
 
 // The bias point is the map's centre rounded to one decimal — about 10 km at
 // these latitudes, a city rather than a street corner.

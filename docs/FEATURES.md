@@ -304,7 +304,9 @@ the world group's label appears as soon as Photon is asked, with a spinner and
 two placeholder rows, and a request is given up after 8 s
 (`PHOTON_TIMEOUT_MS`) with the same quiet line. An answer with rows is kept in
 memory for the session, so deleting a letter and typing it again costs neither
-a wait nor a request.
+a wait nor a request. Photon throttles bursts with a 503, so a failed request is
+tried once more 1.5 s later before the line appears. A query typed while the map
+is still loading its data gets the map's own matches as soon as the data lands.
 
 The field is an ARIA combobox over a listbox: arrow keys move the active row,
 Enter takes it (or the first row, when nothing has been arrowed to), Escape

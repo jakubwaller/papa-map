@@ -243,3 +243,9 @@ test("the venue step asks table, play and high chair, and its intent keeps the a
   assert.match(src, /const VENUE_Q_SEL = \{ table: "\.ask", play: "\.ask-play", hc: "\.ask-hc" \};/);
   assert.match(src, /const venue = venueFromIntent\(intent\);/);
 });
+
+// The search field's `top` comes from positionZoomCtrl; without this call the
+// website kept it under the header until the dataset had loaded.
+test("boot seats the search field before it waits for the data", () => {
+  assert.match(src, /positionZoomCtrl\(\);\n  const loaded = await loadDataset\(DATA_URLS\);/);
+});

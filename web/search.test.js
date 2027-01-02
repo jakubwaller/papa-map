@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { normalise, matchLocal, photonUrl, photonLang, photonRow, photonTarget,
          photonResults, PHOTON_ENDPOINT, PHOTON_LANGS, PHOTON_LIMIT,
-         LOCAL_MIN_CHARS, PHOTON_MIN_CHARS, LOCAL_LIMIT, PHOTON_TIMEOUT_MS } from "./search.js";
+         LOCAL_MIN_CHARS, PHOTON_MIN_CHARS, LOCAL_LIMIT, PHOTON_TIMEOUT_MS,
+         retryOnce } from "./search.js";
 import { LANGS, STRINGS, DEFAULT_LANG } from "./i18n.js";
 
 const table = (name, lat, lon, extra = {}) => ({ name, lat, lon, status: "accessible", ...extra });
@@ -294,4 +295,19 @@ test("matchLocal: the cached folded name follows a rename, so results never go s
   pin.name = "Café Müller";
   assert.equal(matchLocal([pin], [], "rewe", CENTRE).length, 0);
   assert.equal(matchLocal([pin], [], "muller", CENTRE).length, 1);
+});
+
+test("a failed Photon request is tried once more, an aborted one is not", async () => {
+  const run = async (failures, signal = { aborted: false }) => {
+    let calls = 0;
+    const out = await retryOnce(async () => {
+      if (++calls <= failures) throw new Error("photon 503");
+      return "rows";
+    }, signal, 0).catch(() => "failed");
+    return [out, calls];
+  };
+  assert.deepEqual(await run(0), ["rows", 1]);
+  assert.deepEqual(await run(1), ["rows", 2]);
+  assert.deepEqual(await run(2), ["failed", 2]);
+  assert.deepEqual(await run(1, { aborted: true }), ["failed", 1]);
 });
